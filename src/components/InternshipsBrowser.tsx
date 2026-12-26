@@ -1,25 +1,21 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { WORK_MODES, WORK_MODE_LABELS } from '@/lib/constants';
 import {
   filterAndSortInternships,
   formatDeadlineDisplay,
-  getTodayIST,
   isDeadlinePassed,
   isInternshipExpired,
 } from '@/lib/dates';
 import {
-  emptyTrackerState,
-  readTracker,
   removeTrackedInState,
   toggleAppliedInState,
   toggleSavedInState,
-  writeTracker,
-  type TrackerState,
 } from '@/lib/tracker';
+import { useTodayIST, useTracker } from '@/lib/useClientState';
 import type { Internship } from '@/lib/types';
 import { BookmarkIcon, CheckCircleIcon, SearchIcon } from './Icons';
 
@@ -45,26 +41,8 @@ export function InternshipsBrowser({
 
   // Re-evaluate deadline in the student's browser using India time (Asia/Kolkata)
   // so cached ISR pages never show expired roles as open past midnight IST.
-  const [todayIST, setTodayIST] = useState(initialTodayIST);
-  const [tracker, setTracker] = useState<TrackerState>(() => emptyTrackerState());
-  const [storageBlocked, setStorageBlocked] = useState(false);
-
-  useEffect(() => {
-    setTodayIST(getTodayIST());
-    try {
-      // Probe writeability lightly only when reading succeeds/fails
-      const state = readTracker();
-      setTracker(state);
-    } catch {
-      setStorageBlocked(true);
-    }
-  }, []);
-
-  function persistTracker(next: TrackerState) {
-    setTracker(next);
-    const ok = writeTracker(next);
-    if (!ok) setStorageBlocked(true);
-  }
+  const todayIST = useTodayIST(initialTodayIST);
+  const { tracker, storageBlocked, updateTracker } = useTracker();
 
   function updateFilters(updates: Record<string, string>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -236,9 +214,11 @@ export function InternshipsBrowser({
             <button
               type="button"
               onClick={() => {
-                let next = tracker;
-                for (const id of unavailableTrackedIds) next = removeTrackedInState(next, id);
-                persistTracker(next);
+                updateTracker((prev) => {
+                  let next = prev;
+                  for (const id of unavailableTrackedIds) next = removeTrackedInState(next, id);
+                  return next;
+                });
               }}
               className="rounded-lg bg-amber-200/70 px-2.5 py-1 font-semibold hover:bg-amber-200"
             >
@@ -332,7 +312,7 @@ export function InternshipsBrowser({
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => persistTracker(toggleSavedInState(tracker, item.id))}
+                      onClick={() => updateTracker((prev) => toggleSavedInState(prev, item.id))}
                       aria-label={entry.saved ? 'Remove bookmark' : 'Save internship'}
                       className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition ${
                         entry.saved
@@ -345,7 +325,7 @@ export function InternshipsBrowser({
                     </button>
                     <button
                       type="button"
-                      onClick={() => persistTracker(toggleAppliedInState(tracker, item.id))}
+                      onClick={() => updateTracker((prev) => toggleAppliedInState(prev, item.id))}
                       className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition ${
                         entry.applied
                           ? 'border-emerald-300 bg-emerald-50 text-emerald-800'

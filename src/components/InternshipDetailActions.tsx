@@ -1,15 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getTodayIST, isInternshipExpired } from '@/lib/dates';
+import { useState } from 'react';
+import { isInternshipExpired } from '@/lib/dates';
 import {
-  emptyTrackerState,
-  readTracker,
   toggleAppliedInState,
   toggleSavedInState,
-  writeTracker,
-  type TrackerState,
 } from '@/lib/tracker';
+import { useTodayIST, useTracker } from '@/lib/useClientState';
 import { safeHttpsUrlSchema } from '@/lib/validation';
 import { BookmarkIcon, CheckCircleIcon, ExternalLinkIcon } from './Icons';
 
@@ -26,25 +23,13 @@ export function InternshipDetailActions({
   status: 'open' | 'closed';
   initialTodayIST: string;
 }) {
-  const [todayIST, setTodayIST] = useState(initialTodayIST);
-  const [tracker, setTracker] = useState<TrackerState>(() => emptyTrackerState());
+  const todayIST = useTodayIST(initialTodayIST);
+  const { tracker, storageBlocked, updateTracker } = useTracker();
   const [promptApplied, setPromptApplied] = useState(false);
-  const [storageBlocked, setStorageBlocked] = useState(false);
-
-  useEffect(() => {
-    setTodayIST(getTodayIST());
-    setTracker(readTracker());
-  }, []);
 
   const expired = isInternshipExpired(deadline, status, todayIST);
   const safeApplyUrl = safeHttpsUrlSchema.safeParse(applyUrl).success ? applyUrl : null;
   const entry = tracker.items[id] ?? { saved: false, applied: false };
-
-  function persist(next: TrackerState) {
-    setTracker(next);
-    const ok = writeTracker(next);
-    if (!ok) setStorageBlocked(true);
-  }
 
   return (
     <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -79,7 +64,7 @@ export function InternshipDetailActions({
 
         <button
           type="button"
-          onClick={() => persist(toggleSavedInState(tracker, id))}
+          onClick={() => updateTracker((prev) => toggleSavedInState(prev, id))}
           className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition ${
             entry.saved
               ? 'border-rose-300 bg-rose-50 text-rose-800'
@@ -93,7 +78,7 @@ export function InternshipDetailActions({
         <button
           type="button"
           onClick={() => {
-            persist(toggleAppliedInState(tracker, id));
+            updateTracker((prev) => toggleAppliedInState(prev, id));
             setPromptApplied(false);
           }}
           className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition ${
@@ -113,7 +98,7 @@ export function InternshipDetailActions({
           <button
             type="button"
             onClick={() => {
-              persist(toggleAppliedInState(tracker, id));
+              updateTracker((prev) => toggleAppliedInState(prev, id));
               setPromptApplied(false);
             }}
             className="rounded-lg bg-emerald-700 px-3 py-1 font-semibold text-white hover:bg-emerald-800"
