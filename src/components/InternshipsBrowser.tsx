@@ -1,0 +1,367 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { WORK_MODES, WORK_MODE_LABELS } from '@/lib/constants';
+import {
+  filterAndSortInternships,
+  formatDeadlineDisplay,
+  getTodayIST,
+  isDeadlinePassed,
+  isInternshipExpired,
+} from '@/lib/dates';
+import {
+  emptyTrackerState,
+  readTracker,
+  removeTrackedInState,
+  toggleAppliedInState,
+  toggleSavedInState,
+  writeTracker,
+  type TrackerState,
+} from '@/lib/tracker';
+import type { Internship } from '@/lib/types';
+import { BookmarkIcon, CheckCircleIcon, SearchIcon } from './Icons';
+
+type TabKey = 'open' | 'all' | 'saved' | 'applied';
+
+export function InternshipsBrowser({
+  internships,
+  initialTodayIST,
+}: {
+  internships: Internship[];
+  initialTodayIST: string;
+}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const rawTab = searchParams.get('tab') ?? 'open';
+  const tab: TabKey =
+    rawTab === 'all' || rawTab === 'saved' || rawTab === 'applied' ? rawTab : 'open';
+  const mode = searchParams.get('mode') ?? 'all';
+  const year = Number(searchParams.get('year') ?? '0') || 0;
+  const tag = searchParams.get('tag') ?? '';
+  const query = searchParams.get('q') ?? '';
+
+  // Re-evaluate deadline in the student's browser using India time (Asia/Kolkata)
+  // so cached ISR pages never show expired roles as open past midnight IST.
+  const [todayIST, setTodayIST] = useState(initialTodayIST);
+  const [tracker, setTracker] = useState<TrackerState>(() => emptyTrackerState());
+  const [storageBlocked, setStorageBlocked] = useState(false);
+
+  useEffect(() => {
+    setTodayIST(getTodayIST());
+    try {
+      // Probe writeability lightly only when reading succeeds/fails
+      const state = readTracker();
+      setTracker(state);
+    } catch {
+      setStorageBlocked(true);
+    }
+  }, []);
+
+  function persistTracker(next: TrackerState) {
+    setTracker(next);
+    const ok = writeTracker(next);
+    if (!ok) setStorageBlocked(true);
+  }
+
+  function updateFilters(updates: Record<string, string>) {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(updates)) {
+      if (!value || value === 'all' || value === '0') {
+        params.delete(key);
+      } else {
+        params.set(key, value);
+      }
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/internships?${qs}` : '/internships', { scroll: false });
+  }
+
+  const allTags = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of internships) {
+      for (const t of item.tags) set.add(t);
+    }
+    return Array.from(set).sort();
+  }, [internships]);
+
+  const byId = useMemo(() => {
+    const map = new Map<string, Internship>();
+    for (const item of internships) map.set(item.id, item);
+    return map;
+  }, [internships]);
+
+  const unavailableTrackedIds = useMemo(() => {
+    if (tab !== 'saved' && tab !== 'applied') return [];
+    return Object.entries(tracker.items)
+      .filter(([id, entry]) => (tab === 'saved' ? entry.saved : entry.applied) && !byId.has(id))
+      .map(([id]) => id);
+  }, [tab, tracker.items, byId]);
+
+  const filtered = useMemo(() => {
+    let base: Internship[];
+    if (tab === 'saved') {
+      base = internships.filter((item) => tracker.items[item.id]?.saved);
+    } else if (tab === 'applied') {
+      base = internships.filter((item) => tracker.items[item.id]?.applied);
+    } else {
+      base = filterAndSortInternships(internships, tab, todayIST);
+    }
+
+    const needle = query.trim().toLowerCase();
+    return base.filter((item) => {
+      if (mode !== 'all' && item.work_mode !== mode) return false;
+      if (year !== 0 && item.eligible_years.length > 0 && !item.eligible_years.includes(year)) {
+        return false;
+      }
+      if (tag && !item.tags.includes(tag)) return false;
+      if (needle) {
+        const hay = [item.company, item.role, item.location ?? '', item.tags.join(' ')]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+  }, [internships, tab, todayIST, tracker.items, mode, year, tag, query]);
+
+  const tabs: Array<{ key: TabKey; label: string }> = [
+    { key: 'open', label: 'Open' },
+    { key: 'all', label: 'All' },
+    {
+      key: 'saved',
+      label: `Saved (${Object.values(tracker.items).filter((e) => e.saved).length})`,
+    },
+    {
+      key: 'applied',
+      label: `Applied (${Object.values(tracker.items).filter((e) => e.applied).length})`,
+    },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Internship tabs">
+          {tabs.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.key}
+              onClick={() => updateFilters({ tab: t.key === 'open' ? '' : t.key })}
+              className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                tab === t.key
+                  ? 'bg-rose-800 text-white'
+                  : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <p className="text-[11px] text-slate-500">
+          {storageBlocked
+            ? 'Browser storage is blocked — Saved/Applied changes last for this session only.'
+            : 'Saved on this device only (no login needed).'}
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="relative sm:col-span-2 lg:col-span-1">
+            <span className="sr-only">Search internships</span>
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => updateFilters({ q: e.target.value })}
+              placeholder="Company, role, tag…"
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-700 focus:outline-none"
+            />
+          </label>
+
+          <select
+            aria-label="Work mode"
+            value={mode}
+            onChange={(e) => updateFilters({ mode: e.target.value })}
+            className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+          >
+            <option value="all">All Work Modes</option>
+            {WORK_MODES.map((m) => (
+              <option key={m} value={m}>
+                {WORK_MODE_LABELS[m]}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Eligible year"
+            value={String(year)}
+            onChange={(e) => updateFilters({ year: e.target.value })}
+            className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+          >
+            <option value="0">All Eligible Years</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+
+          <select
+            aria-label="Filter by tag"
+            value={tag}
+            onChange={(e) => updateFilters({ tag: e.target.value })}
+            className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+          >
+            <option value="">All Tags</option>
+            {allTags.map((t) => (
+              <option key={t} value={t}>
+                #{t}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {unavailableTrackedIds.length > 0 ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {unavailableTrackedIds.length} previously tracked internship
+              {unavailableTrackedIds.length === 1 ? ' is' : 's are'} no longer published.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                let next = tracker;
+                for (const id of unavailableTrackedIds) next = removeTrackedInState(next, id);
+                persistTracker(next);
+              }}
+              className="rounded-lg bg-amber-200/70 px-2.5 py-1 font-semibold hover:bg-amber-200"
+            >
+              Remove unavailable
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+          {tab === 'saved'
+            ? 'No saved internships yet. Tap the bookmark icon on any role.'
+            : tab === 'applied'
+              ? 'No internships marked as applied yet.'
+              : 'No matching internships right now. Try switching to the All tab or clearing filters.'}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {filtered.map((item) => {
+            const expired = isInternshipExpired(item.deadline, item.status, todayIST);
+            const passed = isDeadlinePassed(item.deadline, todayIST);
+            const entry = tracker.items[item.id] ?? { saved: false, applied: false };
+
+            return (
+              <article
+                key={item.id}
+                className={`flex flex-col rounded-2xl border bg-white p-5 transition ${
+                  expired ? 'border-slate-200 opacity-85' : 'border-slate-200 hover:border-rose-300'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      {item.company}
+                    </p>
+                    <Link
+                      href={`/internships/${item.id}`}
+                      className="mt-1 block text-base font-semibold text-slate-900 hover:text-rose-800"
+                    >
+                      {item.role}
+                    </Link>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    {expired ? (
+                      <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                        {item.status === 'closed' ? 'Closed' : 'Deadline Passed'}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                        {WORK_MODE_LABELS[item.work_mode]}
+                      </span>
+                    )}
+                    {item.is_featured && !expired ? (
+                      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-800">
+                        Featured
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                  {item.stipend ? <span className="font-semibold text-slate-800">{item.stipend}</span> : null}
+                  {item.duration ? <span>{item.duration}</span> : null}
+                  <span>
+                    {item.eligible_years.length === 0
+                      ? 'All Years'
+                      : `Year ${item.eligible_years.join(', ')}`}
+                  </span>
+                </div>
+
+                {item.tags.length > 0 ? (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {item.tags.slice(0, 4).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => updateFilters({ tag: t })}
+                        className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700 hover:bg-slate-200"
+                      >
+                        #{t}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+                  <span className={`text-xs ${passed ? 'font-medium text-rose-700' : 'text-slate-500'}`}>
+                    Deadline: {formatDeadlineDisplay(item.deadline)}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => persistTracker(toggleSavedInState(tracker, item.id))}
+                      aria-label={entry.saved ? 'Remove bookmark' : 'Save internship'}
+                      className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition ${
+                        entry.saved
+                          ? 'border-rose-300 bg-rose-50 text-rose-800'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <BookmarkIcon filled={entry.saved} className="h-3.5 w-3.5" />
+                      {entry.saved ? 'Saved' : 'Save'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => persistTracker(toggleAppliedInState(tracker, item.id))}
+                      className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition ${
+                        entry.applied
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <CheckCircleIcon className="h-3.5 w-3.5" />
+                      {entry.applied ? 'Applied' : 'Mark Applied'}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,305 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  BRANCH_CODES,
+  BRANCH_LABELS,
+  RESOURCE_TYPES,
+  RESOURCE_TYPE_LABELS,
+  SEMESTER_OPTIONS,
+  YEAR_OPTIONS,
+  getSemesterLabel,
+  normalizeBranchCode,
+} from '@/lib/constants';
+import { safeHttpsUrlSchema } from '@/lib/validation';
+import type { StudyResource, StudySubject } from '@/lib/types';
+import { ExternalLinkIcon, SearchIcon, ShareIcon } from './Icons';
+
+const PAGE_SIZE = 24;
+
+export function StudyHubBrowser({
+  resources,
+  subjects,
+}: {
+  resources: StudyResource[];
+  subjects: StudySubject[];
+}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const branchParam = searchParams.get('branch') ?? 'all';
+  const branch = normalizeBranchCode(branchParam) ?? 'all';
+  const year = Number(searchParams.get('year') ?? '0') || 0;
+  const semester = Number(searchParams.get('sem') ?? '0') || 0;
+  const subjectId = searchParams.get('subject') ?? '';
+  const resourceType = searchParams.get('type') ?? 'all';
+  const query = searchParams.get('q') ?? '';
+
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [copied, setCopied] = useState(false);
+
+  function updateFilters(updates: Record<string, string>) {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(updates)) {
+      if (!value || value === 'all' || value === '0') {
+        params.delete(key);
+      } else {
+        params.set(key, value);
+      }
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/study-hub?${qs}` : '/study-hub', { scroll: false });
+    setVisibleCount(PAGE_SIZE);
+  }
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return resources.filter((item) => {
+      if (branch !== 'all') {
+        if (!item.branches.includes('all') && !item.branches.includes(branch)) {
+          return false;
+        }
+      }
+      if (year !== 0 && item.year !== 0 && item.year !== year) return false;
+      if (semester !== 0 && item.semester !== 0 && item.semester !== semester) return false;
+      if (subjectId && item.subject_id !== subjectId) return false;
+      if (resourceType !== 'all' && item.resource_type !== resourceType) return false;
+      if (needle) {
+        const hay = [
+          item.title,
+          item.description ?? '',
+          item.subject?.name ?? '',
+          item.subject?.code ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+  }, [resources, branch, year, semester, subjectId, resourceType, query]);
+
+  const shown = filtered.slice(0, visibleCount);
+
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="relative sm:col-span-2 lg:col-span-4">
+            <span className="sr-only">Search study materials</span>
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => updateFilters({ q: e.target.value })}
+              placeholder="Search subject, unit, course code, or topic..."
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-100"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+            Branch
+            <select
+              value={branch}
+              onChange={(e) => updateFilters({ branch: e.target.value })}
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+            >
+              {BRANCH_CODES.map((code) => (
+                <option key={code} value={code}>
+                  {BRANCH_LABELS[code]}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+            Year
+            <select
+              value={String(year)}
+              onChange={(e) => updateFilters({ year: e.target.value })}
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+            >
+              {YEAR_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+            Semester (Odd / Even)
+            <select
+              value={String(semester)}
+              onChange={(e) => updateFilters({ sem: e.target.value })}
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+            >
+              {SEMESTER_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+            Subject
+            <select
+              value={subjectId}
+              onChange={(e) => updateFilters({ subject: e.target.value })}
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+            >
+              <option value="">All Subjects</option>
+              {subjects.map((subj) => (
+                <option key={subj.id} value={subj.id}>
+                  {subj.name}
+                  {subj.code ? ` (${subj.code})` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Resource type">
+            <button
+              type="button"
+              onClick={() => updateFilters({ type: 'all' })}
+              className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-medium transition ${
+                resourceType === 'all'
+                  ? 'bg-rose-800 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              All Types
+            </button>
+            {RESOURCE_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => updateFilters({ type })}
+                className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-medium transition ${
+                  resourceType === type
+                    ? 'bg-rose-800 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {RESOURCE_TYPE_LABELS[type]}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={copyShareLink}
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <ShareIcon className="h-3.5 w-3.5" />
+            {copied ? 'Link copied!' : 'Copy WhatsApp link'}
+          </button>
+        </div>
+      </div>
+
+      <p className="text-xs font-medium text-slate-500">
+        Showing {shown.length} of {filtered.length} material{filtered.length === 1 ? '' : 's'}
+      </p>
+
+      {filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <p className="text-sm font-medium text-slate-700">No study materials match these filters.</p>
+          <button
+            type="button"
+            onClick={() => router.replace('/study-hub')}
+            className="mt-3 rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200"
+          >
+            Clear all filters
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {shown.map((item) => {
+              const safeUrl = safeHttpsUrlSchema.safeParse(item.external_url).success
+                ? item.external_url
+                : null;
+              return (
+                <article
+                  key={item.id}
+                  className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-rose-300"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800">
+                      {RESOURCE_TYPE_LABELS[item.resource_type]}
+                    </span>
+                    {item.branches.map((b) => (
+                      <span
+                        key={b}
+                        className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                      >
+                        {BRANCH_LABELS[b] ?? b.toUpperCase()}
+                      </span>
+                    ))}
+                  </div>
+
+                  <h2 className="mt-3 text-base font-semibold text-slate-900">{item.title}</h2>
+                  {item.subject ? (
+                    <p className="mt-1 text-xs font-medium text-slate-500">
+                      {item.subject.name}
+                      {item.subject.code ? ` · ${item.subject.code}` : ''}
+                    </p>
+                  ) : null}
+                  {item.description ? (
+                    <p className="mt-2 text-sm text-slate-600">{item.description}</p>
+                  ) : null}
+
+                  <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                    <span className="text-xs text-slate-500">
+                      {item.year === 0 ? 'All Years' : `Year ${item.year}`} ·{' '}
+                      {getSemesterLabel(item.semester)}
+                    </span>
+                    {safeUrl ? (
+                      <a
+                        href={safeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-800"
+                      >
+                        Open
+                        <ExternalLinkIcon className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <span className="text-xs text-slate-400">Invalid link</span>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {filtered.length > visibleCount ? (
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                Load more ({filtered.length - visibleCount} remaining)
+              </button>
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
