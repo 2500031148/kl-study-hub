@@ -2,7 +2,6 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { WORK_MODES, WORK_MODE_LABELS } from '@/lib/constants';
 import {
   filterAndSortInternships,
@@ -17,6 +16,7 @@ import {
   toggleSavedInState,
 } from '@/lib/tracker';
 import { useTodayIST, useTracker } from '@/lib/useClientState';
+import { useUrlSearchParams } from '@/lib/useUrlSearchParams';
 import type { Internship } from '@/lib/types';
 import { BookmarkIcon, CheckCircleIcon, SearchIcon } from './Icons';
 
@@ -29,8 +29,7 @@ export function InternshipsBrowser({
   internships: Internship[];
   initialTodayIST: string;
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const { params: searchParams, updateParams: updateFilters } = useUrlSearchParams('/internships');
 
   const rawTab = searchParams.get('tab') ?? 'open';
   const tab: TabKey =
@@ -44,19 +43,6 @@ export function InternshipsBrowser({
   // so cached ISR pages never show expired roles as open past midnight IST.
   const todayIST = useTodayIST(initialTodayIST);
   const { tracker, storageBlocked, updateTracker } = useTracker();
-
-  function updateFilters(updates: Record<string, string>) {
-    const params = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(updates)) {
-      if (!value || value === 'all' || value === '0') {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
-    }
-    const qs = params.toString();
-    router.replace(qs ? `/internships?${qs}` : '/internships', { scroll: false });
-  }
 
   const allTags = useMemo(() => {
     const set = new Set<string>();

@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import {
   BRANCH_CODES,
   BRANCH_LABELS,
@@ -12,6 +11,7 @@ import {
   getSemesterLabel,
   normalizeBranchCode,
 } from '@/lib/constants';
+import { useUrlSearchParams } from '@/lib/useUrlSearchParams';
 import { safeHttpsUrlSchema } from '@/lib/validation';
 import type { StudyResource, StudySubject } from '@/lib/types';
 import { ExternalLinkIcon, SearchIcon, ShareIcon } from './Icons';
@@ -25,8 +25,7 @@ export function StudyHubBrowser({
   resources: StudyResource[];
   subjects: StudySubject[];
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const { params: searchParams, updateParams, clearParams } = useUrlSearchParams('/study-hub');
 
   const branchParam = searchParams.get('branch') ?? 'all';
   const branch = normalizeBranchCode(branchParam) ?? 'all';
@@ -40,16 +39,7 @@ export function StudyHubBrowser({
   const [copied, setCopied] = useState(false);
 
   function updateFilters(updates: Record<string, string>) {
-    const params = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(updates)) {
-      if (!value || value === 'all' || value === '0') {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
-    }
-    const qs = params.toString();
-    router.replace(qs ? `/study-hub?${qs}` : '/study-hub', { scroll: false });
+    updateParams(updates);
     setVisibleCount(PAGE_SIZE);
   }
 
@@ -220,7 +210,7 @@ export function StudyHubBrowser({
           <p className="text-sm font-medium text-slate-700">No study materials match these filters.</p>
           <button
             type="button"
-            onClick={() => router.replace('/study-hub')}
+            onClick={() => clearParams()}
             className="mt-3 rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200"
           >
             Clear all filters

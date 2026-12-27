@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getStudyCatalog } from '@/lib/data';
 import { safeHttpsUrlSchema } from '@/lib/validation';
@@ -45,15 +44,7 @@ export default async function StudyHubPage() {
         ) : null}
       </header>
 
-      <Suspense
-        fallback={
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-            Loading Study Hub…
-          </div>
-        }
-      >
-        <StudyHubBrowser resources={resources} subjects={subjects} />
-      </Suspense>
+      <StudyHubBrowser resources={resources} subjects={subjects} />
     </div>
   );
 }
