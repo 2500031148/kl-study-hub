@@ -1,6 +1,6 @@
 import { requireAdmin } from '@/lib/auth';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { changePasswordAction, saveSiteSettingsAction } from './actions';
+import { saveSiteSettingsAction } from './actions';
 import { SubmitButton } from '@/components/SubmitButton';
 
 export default async function AdminOverviewPage({
@@ -113,59 +113,6 @@ export default async function AdminOverviewPage({
             className="min-h-[44px] rounded-xl bg-rose-800 px-5 text-sm font-semibold text-white hover:bg-rose-900"
           >
             Save Settings
-          </SubmitButton>
-        </form>
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Change My Password</h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Updates the password for your currently signed-in admin account only. Requires your current password.
-        </p>
-
-        <form action={changePasswordAction} className="mt-4 max-w-md space-y-3">
-          <label className="block space-y-1 text-xs font-medium text-slate-700">
-            Current Password
-            <input
-              type="password"
-              name="current_password"
-              required
-              autoComplete="current-password"
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-            />
-          </label>
-
-          <label className="block space-y-1 text-xs font-medium text-slate-700">
-            New Password (at least 8 characters)
-            <input
-              type="password"
-              name="new_password"
-              required
-              minLength={8}
-              maxLength={128}
-              autoComplete="new-password"
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-            />
-          </label>
-
-          <label className="block space-y-1 text-xs font-medium text-slate-700">
-            Confirm New Password
-            <input
-              type="password"
-              name="confirm_password"
-              required
-              minLength={8}
-              maxLength={128}
-              autoComplete="new-password"
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-            />
-          </label>
-
-          <SubmitButton
-            pendingLabel="Updating…"
-            className="min-h-[44px] rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800"
-          >
-            Update Password
           </SubmitButton>
         </form>
       </section>

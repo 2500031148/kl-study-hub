@@ -72,45 +72,6 @@ export async function logoutAction() {
   redirect('/admin/login');
 }
 
-export async function changePasswordAction(formData: FormData) {
-  const admin = await requireAdmin();
-  if (!admin.email) {
-    redirectWithMessage('/admin', 'err', 'No email address associated with this admin account.');
-  }
-
-  const parsed = changePasswordSchema.safeParse({
-    current_password: formData.get('current_password'),
-    new_password: formData.get('new_password'),
-    confirm_password: formData.get('confirm_password'),
-  });
-
-  if (!parsed.success) {
-    redirectWithMessage('/admin', 'err', parsed.error.issues[0]?.message ?? 'Invalid password.');
-  }
-
-  const supabase = await createServerSupabaseClient();
-
-  // Re-verify the current password before allowing a password change.
-  const { error: verifyError } = await supabase.auth.signInWithPassword({
-    email: admin.email,
-    password: parsed.data.current_password,
-  });
-
-  if (verifyError) {
-    redirectWithMessage('/admin', 'err', 'Current password is incorrect.');
-  }
-
-  const { error: updateError } = await supabase.auth.updateUser({
-    password: parsed.data.new_password,
-  });
-
-  if (updateError) {
-    redirectWithMessage('/admin', 'err', updateError.message);
-  }
-
-  redirectWithMessage('/admin', 'ok', 'Password updated successfully.');
-}
-
 export async function changePasswordFromLoginAction(formData: FormData) {
   if (!isSupabaseConfigured()) {
     redirectWithMessage('/admin/login', 'err', 'Supabase env vars are not configured yet.');
