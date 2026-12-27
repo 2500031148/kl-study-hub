@@ -111,6 +111,60 @@ export async function changePasswordAction(formData: FormData) {
   redirectWithMessage('/admin', 'ok', 'Password updated successfully.');
 }
 
+export async function changePasswordFromLoginAction(formData: FormData) {
+  if (!isSupabaseConfigured()) {
+    redirectWithMessage('/admin/login', 'err', 'Supabase env vars are not configured yet.');
+  }
+
+  const email = String(formData.get('email') ?? '').trim();
+  if (!email) {
+    redirectWithMessage('/admin/login', 'err', 'Admin email is required.');
+  }
+
+  const parsed = changePasswordSchema.safeParse({
+    current_password: formData.get('current_password'),
+    new_password: formData.get('new_password'),
+    confirm_password: formData.get('confirm_password'),
+  });
+
+  if (!parsed.success) {
+    redirectWithMessage('/admin/login', 'err', parsed.error.issues[0]?.message ?? 'Invalid password.');
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { data, error: verifyError } = await supabase.auth.signInWithPassword({
+    email,
+    password: parsed.data.current_password,
+  });
+
+  if (verifyError || !data.user) {
+    redirectWithMessage('/admin/login', 'err', 'Invalid email or current password.');
+  }
+
+  const { data: adminRow } = await supabase
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', data.user.id)
+    .maybeSingle();
+
+  if (!adminRow) {
+    await supabase.auth.signOut();
+    redirectWithMessage('/admin/login', 'err', 'This account is not authorized as an admin.');
+  }
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: parsed.data.new_password,
+  });
+
+  if (updateError) {
+    await supabase.auth.signOut();
+    redirectWithMessage('/admin/login', 'err', updateError.message);
+  }
+
+  await supabase.auth.signOut();
+  redirectWithMessage('/admin/login', 'ok', 'Password updated. Sign in with your new password.');
+}
+
 export async function saveSiteSettingsAction(formData: FormData) {
   await requireAdmin();
   const parsed = siteSettingsSchema.safeParse({
