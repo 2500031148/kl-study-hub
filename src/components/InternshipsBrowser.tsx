@@ -264,8 +264,8 @@ export function InternshipsBrowser({
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     {expired ? (
-                      <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
-                        {item.status === 'closed' ? 'Closed' : 'Deadline Passed'}
+                      <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800">
+                        {item.status === 'closed' ? 'Closed' : 'Expired'}
                       </span>
                     ) : (
                       <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
@@ -306,8 +306,10 @@ export function InternshipsBrowser({
                 ) : null}
 
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-                  <span className={`text-xs ${passed ? 'font-medium text-rose-700' : 'text-slate-500'}`}>
-                    Deadline: {formatDeadlineDisplay(item.deadline)}
+                  <span className={`text-xs ${passed ? 'font-semibold text-rose-700' : 'text-slate-500'}`}>
+                    {passed
+                      ? `Expired (${formatDeadlineDisplay(item.deadline)})`
+                      : `Deadline: ${formatDeadlineDisplay(item.deadline)}`}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button

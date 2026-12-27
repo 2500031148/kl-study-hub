@@ -1,7 +1,7 @@
 import { requireAdmin } from '@/lib/auth';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { WORK_MODES, WORK_MODE_LABELS } from '@/lib/constants';
-import { formatDeadlineDisplay } from '@/lib/dates';
+import { formatDeadlineDisplay, getTodayIST, isDeadlinePassed } from '@/lib/dates';
 import {
   createInternshipAction,
   deleteInternshipAction,
@@ -27,6 +27,7 @@ export default async function AdminInternshipsPage({
     .limit(100);
 
   const internships = (data ?? []) as Internship[];
+  const todayIST = getTodayIST();
 
   return (
     <div className="space-y-6">
@@ -93,7 +94,7 @@ export default async function AdminInternshipsPage({
               />
             </label>
             <label className="block space-y-1 text-xs font-medium text-slate-700">
-              Deadline (IST date)
+              Deadline (IST — optional; leave blank for rolling)
               <input
                 type="date"
                 name="deadline"
@@ -210,12 +211,18 @@ export default async function AdminInternshipsPage({
                   {item.company} — {item.role}{' '}
                   <span
                     className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                      item.status === 'open'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-slate-200 text-slate-700'
+                      item.status === 'closed'
+                        ? 'bg-slate-200 text-slate-700'
+                        : isDeadlinePassed(item.deadline, todayIST)
+                          ? 'bg-rose-100 text-rose-800'
+                          : 'bg-emerald-100 text-emerald-800'
                     }`}
                   >
-                    {item.status}
+                    {item.status === 'closed'
+                      ? 'closed'
+                      : isDeadlinePassed(item.deadline, todayIST)
+                        ? 'expired'
+                        : 'open'}
                   </span>
                 </p>
                 <p className="text-xs text-slate-500">

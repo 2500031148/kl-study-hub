@@ -57,8 +57,8 @@ export default async function InternshipDetailPage({
               {WORK_MODE_LABELS[internship.work_mode]}
             </span>
             {expired ? (
-              <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                {internship.status === 'closed' ? 'Closed' : 'Deadline Passed'}
+              <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                {internship.status === 'closed' ? 'Closed' : 'Expired'}
               </span>
             ) : null}
           </div>

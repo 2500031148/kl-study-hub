@@ -41,7 +41,7 @@ export function InternshipDetailActions({
             aria-disabled="true"
             className="inline-flex min-h-[44px] flex-1 cursor-not-allowed items-center justify-center rounded-xl bg-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-600"
           >
-            {status === 'closed' ? 'Applications Closed' : 'Deadline Passed'}
+            {status === 'closed' ? 'Applications Closed' : 'Expired — Deadline Passed'}
           </button>
         ) : safeApplyUrl ? (
           <a
