@@ -306,6 +306,22 @@ export async function toggleInternshipStatusAction(formData: FormData) {
   redirectWithMessage('/admin/internships', 'ok', `Internship marked ${nextStatus}.`);
 }
 
+export async function markInternshipVerifiedAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get('id') ?? '');
+  if (!id) redirectWithMessage('/admin/internships', 'err', 'Missing internship ID.');
+
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase
+    .from('internships')
+    .update({ updated_at: new Date().toISOString() })
+    .eq('id', id);
+
+  if (error) redirectWithMessage('/admin/internships', 'err', error.message);
+  refreshPaths(['/', '/internships', `/internships/${id}`, '/admin/internships']);
+  redirectWithMessage('/admin/internships', 'ok', 'Last verified date updated to today.');
+}
+
 export async function deleteInternshipAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get('id') ?? '');

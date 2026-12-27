@@ -191,7 +191,7 @@ export default async function AdminCommunityPage({
           <div className="flex flex-wrap gap-4 text-xs font-medium text-slate-700">
             <label className="inline-flex items-center gap-2">
               <input type="checkbox" name="is_pinned" />
-              Pin to top
+              Pin to top (also shows under Urgent Notices on Home)
             </label>
             <label className="inline-flex items-center gap-2">
               <input type="checkbox" name="is_published" defaultChecked />

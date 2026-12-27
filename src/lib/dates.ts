@@ -37,6 +37,17 @@ export function formatDeadlineDisplay(deadline: string | null): string {
   }).format(parsed);
 }
 
+export function formatVerifiedDate(isoTimestamp: string): string {
+  const parsed = new Date(isoTimestamp);
+  if (Number.isNaN(parsed.getTime())) return isoTimestamp;
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(parsed);
+}
+
 export function filterAndSortInternships(
   items: Internship[],
   tab: 'open' | 'all',

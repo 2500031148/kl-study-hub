@@ -7,6 +7,7 @@ import { WORK_MODES, WORK_MODE_LABELS } from '@/lib/constants';
 import {
   filterAndSortInternships,
   formatDeadlineDisplay,
+  formatVerifiedDate,
   isDeadlinePassed,
   isInternshipExpired,
 } from '@/lib/dates';
@@ -306,11 +307,18 @@ export function InternshipsBrowser({
                 ) : null}
 
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-                  <span className={`text-xs ${passed ? 'font-semibold text-rose-700' : 'text-slate-500'}`}>
-                    {passed
-                      ? `Expired (${formatDeadlineDisplay(item.deadline)})`
-                      : `Deadline: ${formatDeadlineDisplay(item.deadline)}`}
-                  </span>
+                  <div className="space-y-0.5">
+                    <span
+                      className={`block text-xs ${passed ? 'font-semibold text-rose-700' : 'text-slate-500'}`}
+                    >
+                      {passed
+                        ? `Expired (${formatDeadlineDisplay(item.deadline)})`
+                        : `Deadline: ${formatDeadlineDisplay(item.deadline)}`}
+                    </span>
+                    <span className="block text-[11px] text-slate-400">
+                      Last verified: {formatVerifiedDate(item.updated_at)}
+                    </span>
+                  </div>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"

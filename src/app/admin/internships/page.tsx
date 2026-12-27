@@ -1,10 +1,11 @@
 import { requireAdmin } from '@/lib/auth';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { WORK_MODES, WORK_MODE_LABELS } from '@/lib/constants';
-import { formatDeadlineDisplay, getTodayIST, isDeadlinePassed } from '@/lib/dates';
+import { formatDeadlineDisplay, formatVerifiedDate, getTodayIST, isDeadlinePassed } from '@/lib/dates';
 import {
   createInternshipAction,
   deleteInternshipAction,
+  markInternshipVerifiedAction,
   toggleInternshipStatusAction,
 } from '../actions';
 import type { Internship } from '@/lib/types';
@@ -152,12 +153,12 @@ export default async function AdminInternshipsPage({
           </fieldset>
 
           <label className="block space-y-1 text-xs font-medium text-slate-700">
-            External Apply URL (https:// only)
+            Exact Job Posting URL (https:// — link the specific role, not a general careers homepage)
             <input
               type="url"
               name="apply_url"
               required
-              placeholder="https://company.com/careers/..."
+              placeholder="https://company.com/jobs/listing/..."
               className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
             />
           </label>
@@ -228,10 +229,20 @@ export default async function AdminInternshipsPage({
                 </p>
                 <p className="text-xs text-slate-500">
                   {WORK_MODE_LABELS[item.work_mode]} · Deadline:{' '}
-                  {formatDeadlineDisplay(item.deadline)}
+                  {formatDeadlineDisplay(item.deadline)} · Verified:{' '}
+                  {formatVerifiedDate(item.updated_at)}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <form action={markInternshipVerifiedAction}>
+                  <input type="hidden" name="id" value={item.id} />
+                  <button
+                    type="submit"
+                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
+                  >
+                    Verify Today
+                  </button>
+                </form>
                 <form action={toggleInternshipStatusAction}>
                   <input type="hidden" name="id" value={item.id} />
                   <input

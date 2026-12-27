@@ -112,6 +112,65 @@ export async function getCommunities(): Promise<{ communities: Community[]; isDe
   return { communities: (data ?? []) as Community[], isDemoMode: false };
 }
 
+export interface UrgentNotice {
+  id: string;
+  title: string;
+  post_type: CommunityPost['post_type'];
+  external_url: string | null;
+  created_at: string;
+  community: { name: string; slug: string };
+}
+
+export async function getUrgentNotices(limit = 3): Promise<UrgentNotice[]> {
+  const client = createPublicSupabaseClient();
+  if (!client) {
+    return DEMO_POSTS.filter((p) => p.is_pinned && p.is_published)
+      .slice(0, limit)
+      .map((p) => {
+        const com = DEMO_COMMUNITIES.find((c) => c.id === p.community_id);
+        return {
+          id: p.id,
+          title: p.title,
+          post_type: p.post_type,
+          external_url: p.external_url,
+          created_at: p.created_at,
+          community: { name: com?.name ?? 'Community', slug: com?.slug ?? 'internships' },
+        };
+      });
+  }
+
+  const { data, error } = await client
+    .from('community_posts')
+    .select(
+      'id, title, post_type, external_url, created_at, community:communities!inner(name, slug, is_published)'
+    )
+    .eq('is_pinned', true)
+    .eq('is_published', true)
+    .eq('communities.is_published', true)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    return [];
+  }
+
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => {
+    const com = Array.isArray(row.community) ? row.community[0] : row.community;
+    const c = (com ?? { name: 'Community', slug: 'internships' }) as {
+      name: string;
+      slug: string;
+    };
+    return {
+      id: String(row.id),
+      title: String(row.title),
+      post_type: row.post_type as CommunityPost['post_type'],
+      external_url: (row.external_url as string | null) ?? null,
+      created_at: String(row.created_at),
+      community: { name: c.name, slug: c.slug },
+    };
+  });
+}
+
 export async function getCommunityWithPosts(slug: string): Promise<{
   community: Community | null;
   posts: CommunityPost[];

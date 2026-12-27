@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getTodayIST, isInternshipExpired, filterAndSortInternships } from '@/lib/dates';
+import {
+  formatVerifiedDate,
+  getTodayIST,
+  isInternshipExpired,
+  filterAndSortInternships,
+} from '@/lib/dates';
 import type { Internship } from '@/lib/types';
 
 function makeInternship(overrides: Partial<Internship>): Internship {
@@ -50,5 +55,9 @@ describe('IST deadline rollover', () => {
 
     const allList = filterAndSortInternships([expired, closed, active], 'all', '2026-12-27');
     expect(allList[0]?.id).toBe('act');
+  });
+
+  it('formats Last verified timestamp in Asia/Kolkata', () => {
+    expect(formatVerifiedDate('2026-12-26T18:35:00.000Z')).toContain('27 Dec 2026');
   });
 });

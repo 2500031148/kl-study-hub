@@ -3,7 +3,12 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getInternshipById } from '@/lib/data';
 import { WORK_MODE_LABELS } from '@/lib/constants';
-import { formatDeadlineDisplay, getTodayIST, isInternshipExpired } from '@/lib/dates';
+import {
+  formatDeadlineDisplay,
+  formatVerifiedDate,
+  getTodayIST,
+  isInternshipExpired,
+} from '@/lib/dates';
 import { SafeMarkdown } from '@/components/SafeMarkdown';
 import { InternshipDetailActions } from '@/components/InternshipDetailActions';
 import { ArrowLeftIcon } from '@/components/Icons';
@@ -93,6 +98,12 @@ export default async function InternshipDetailPage({
                 {internship.eligible_years.length === 0
                   ? 'All Years'
                   : `Year ${internship.eligible_years.join(', ')}`}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-slate-500">Last Verified</dt>
+              <dd className="font-medium text-slate-800">
+                {formatVerifiedDate(internship.updated_at)}
               </dd>
             </div>
           </dl>

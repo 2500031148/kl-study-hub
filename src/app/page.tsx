@@ -1,19 +1,39 @@
 import Link from 'next/link';
-import { getCommunities, getInternships, getSiteSettings, getStudyCatalog } from '@/lib/data';
-import { filterAndSortInternships, formatDeadlineDisplay, getTodayIST } from '@/lib/dates';
-import { WORK_MODE_LABELS } from '@/lib/constants';
-import { safeWhatsappUrlSchema } from '@/lib/validation';
-import { BookIcon, BriefcaseIcon, ExternalLinkIcon, MessageCircleIcon, UsersIcon } from '@/components/Icons';
+import {
+  getCommunities,
+  getInternships,
+  getSiteSettings,
+  getStudyCatalog,
+  getUrgentNotices,
+} from '@/lib/data';
+import {
+  filterAndSortInternships,
+  formatDeadlineDisplay,
+  formatVerifiedDate,
+  getTodayIST,
+} from '@/lib/dates';
+import { POST_TYPE_LABELS, WORK_MODE_LABELS } from '@/lib/constants';
+import { safeHttpsUrlSchema, safeWhatsappUrlSchema } from '@/lib/validation';
+import {
+  BookIcon,
+  BriefcaseIcon,
+  ExternalLinkIcon,
+  MessageCircleIcon,
+  PinIcon,
+  UsersIcon,
+} from '@/components/Icons';
 
 export const revalidate = 120;
 
 export default async function HomePage() {
-  const [{ settings }, { resources }, { communities }, { internships }] = await Promise.all([
-    getSiteSettings(),
-    getStudyCatalog(),
-    getCommunities(),
-    getInternships(),
-  ]);
+  const [{ settings }, { resources }, { communities }, { internships }, urgentNotices] =
+    await Promise.all([
+      getSiteSettings(),
+      getStudyCatalog(),
+      getCommunities(),
+      getInternships(),
+      getUrgentNotices(3),
+    ]);
 
   const todayIST = getTodayIST();
   const openInternships = filterAndSortInternships(internships, 'open', todayIST).slice(0, 3);
@@ -29,6 +49,68 @@ export default async function HomePage() {
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
           {settings.announcement_banner}
         </div>
+      ) : null}
+
+      {urgentNotices.length > 0 ? (
+        <section
+          aria-label="Urgent notices"
+          className="space-y-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:p-5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-950">
+              <PinIcon className="h-4 w-4 text-amber-800" />
+              Urgent Notices &amp; Pinned Updates
+            </h2>
+            <Link href="/community" className="text-xs font-semibold text-amber-900 hover:underline">
+              View all →
+            </Link>
+          </div>
+          <div className="space-y-2">
+            {urgentNotices.map((notice) => {
+              const safeExt =
+                notice.external_url && safeHttpsUrlSchema.safeParse(notice.external_url).success
+                  ? notice.external_url
+                  : null;
+              return (
+                <div
+                  key={notice.id}
+                  className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-white px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                        {notice.community.name}
+                      </span>
+                      <span className="text-[10px] font-medium text-slate-500">
+                        {POST_TYPE_LABELS[notice.post_type]}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">{notice.title}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Link
+                      href={`/community/${notice.community.slug}`}
+                      className="inline-flex min-h-[34px] items-center rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-rose-800"
+                    >
+                      Read notice
+                    </Link>
+                    {safeExt ? (
+                      <a
+                        href={safeExt}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        Link
+                        <ExternalLinkIcon className="h-3 w-3" />
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       ) : null}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
@@ -151,9 +233,12 @@ export default async function HomePage() {
                 {item.stipend ? (
                   <p className="mt-1 text-sm font-medium text-slate-700">{item.stipend}</p>
                 ) : null}
-                <p className="mt-auto pt-4 text-xs text-slate-500">
-                  Deadline: {formatDeadlineDisplay(item.deadline)}
-                </p>
+                <div className="mt-auto space-y-0.5 pt-4 text-xs text-slate-500">
+                  <p>Deadline: {formatDeadlineDisplay(item.deadline)}</p>
+                  <p className="text-[11px] text-slate-400">
+                    Last verified: {formatVerifiedDate(item.updated_at)}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
