@@ -62,52 +62,70 @@ export default async function AdminCommunityPage({
         <h2 className="text-base font-semibold text-slate-900">Create Community Group</h2>
         <form action={createCommunityAction} className="mt-4 space-y-3">
           <div className="grid gap-3 sm:grid-cols-3">
-            <input
-              type="text"
-              name="name"
-              required
-              placeholder="Group name (e.g., AI & Data)"
-              className="min-h-[44px] rounded-xl border border-slate-300 px-3 text-sm"
-            />
-            <input
-              type="text"
-              name="slug"
-              placeholder="Slug (auto if blank)"
-              className="min-h-[44px] rounded-xl border border-slate-300 px-3 text-sm"
-            />
-            <select
-              name="category"
-              defaultValue="tech"
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm capitalize"
-            >
-              {COMMUNITY_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+            <label className="block space-y-1 text-xs font-medium text-slate-700">
+              Group Name
+              <input
+                type="text"
+                name="name"
+                required
+                placeholder="e.g., AI & Data"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </label>
+            <label className="block space-y-1 text-xs font-medium text-slate-700">
+              URL Slug (auto if blank)
+              <input
+                type="text"
+                name="slug"
+                placeholder="e.g., ai-data"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </label>
+            <label className="block space-y-1 text-xs font-medium text-slate-700">
+              Category
+              <select
+                name="category"
+                defaultValue="tech"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm capitalize"
+              >
+                {COMMUNITY_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-          <input
-            type="text"
-            name="description"
-            required
-            placeholder="Short 1-2 line description"
-            className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-          />
+          <label className="block space-y-1 text-xs font-medium text-slate-700">
+            Description (1–2 lines)
+            <input
+              type="text"
+              name="description"
+              required
+              placeholder="Short 1-2 line description"
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+            />
+          </label>
           <div className="grid gap-3 sm:grid-cols-3">
-            <input
-              type="url"
-              name="whatsapp_url"
-              placeholder="https://whatsapp.com/channel/... or https://chat.whatsapp.com/..."
-              className="min-h-[44px] rounded-xl border border-slate-300 px-3 text-sm sm:col-span-2"
-            />
-            <input
-              type="number"
-              name="sort_order"
-              defaultValue="10"
-              min="0"
-              className="min-h-[44px] rounded-xl border border-slate-300 px-3 text-sm"
-            />
+            <label className="block space-y-1 text-xs font-medium text-slate-700 sm:col-span-2">
+              WhatsApp Channel / Group URL (optional)
+              <input
+                type="url"
+                name="whatsapp_url"
+                placeholder="https://whatsapp.com/channel/... or https://chat.whatsapp.com/..."
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </label>
+            <label className="block space-y-1 text-xs font-medium text-slate-700">
+              Display order (1 = first)
+              <input
+                type="number"
+                name="sort_order"
+                defaultValue="10"
+                min="0"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </label>
           </div>
           <div className="flex flex-wrap gap-4 text-xs font-medium text-slate-700">
             <label className="inline-flex items-center gap-2">
