@@ -118,10 +118,10 @@ export default async function HomePage() {
           KL University · B.Tech · No Login Required
         </span>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          Notes, community roadmaps, and daily internships in one fast hub.
+          Notes, community roadmaps, and curated internships in one fast hub.
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-          Built for our 1,000+ student WhatsApp community. Filter B.Tech study materials by branch and semester, track internships right on your phone, and join topic channels.
+          Built for our 1,000+ student WhatsApp community. Browse B.Tech study materials (more subjects and branches added regularly), track internships right on your phone, and join topic groups.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -181,7 +181,7 @@ export default async function HomePage() {
             Internships Board
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Daily curated roles with direct apply links and device-local Saved / Applied tracking.
+            Curated roles updated weekly with direct apply links and device-local Saved / Applied tracking.
           </p>
         </Link>
 

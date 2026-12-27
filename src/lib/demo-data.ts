@@ -12,7 +12,7 @@ export const DEMO_SITE_SETTINGS: SiteSettings = {
   site_name: 'KL Study Hub',
   main_whatsapp_url: 'https://whatsapp.com/channel/0029VaExampleKLStudyHub',
   announcement_banner:
-    'Daily Internships & B.Tech Study Hub — zero login needed! Bookmark roles you like right on your phone.',
+    'Curated internships & B.Tech Study Hub — zero login needed! Bookmark roles you like right on your phone.',
   updated_at: '2026-12-26T00:00:00Z',
 };
 
@@ -139,7 +139,7 @@ export const DEMO_COMMUNITIES: Community[] = [
     id: 'com-internships',
     name: 'Internships',
     slug: 'internships',
-    description: 'Daily verified software, data, AI, and core B.Tech internships with direct apply links and tips.',
+    description: 'Verified software, data, AI, and core B.Tech internships updated weekly with direct apply links.',
     category: 'career',
     whatsapp_url: 'https://whatsapp.com/channel/0029VaExampleKLInternships',
     sort_order: 1,
@@ -251,7 +251,7 @@ export const DEMO_POSTS: CommunityPost[] = [
       status: 'open',
     },
     title: 'Welcome to KL Study Hub Internships Feed',
-    body: 'Verified B.Tech internships are posted here daily.\n\n- Browse and filter on the [Internships Board](/internships)\n- Save or mark roles **Applied** right on your phone (no login needed)\n- Follow the **WhatsApp Channel** above for instant alerts\n\nTest sanitized link: [should be plain text](javascript:alert(1))',
+    body: 'Verified B.Tech internships are updated here weekly.\n\n- Browse and filter on the [Internships Board](/internships)\n- Save or mark roles **Applied** right on your phone (no login needed)\n- Follow the **WhatsApp Channel** above for alerts\n\nTest sanitized link: [should be plain text](javascript:alert(1))',
     post_type: 'announcement',
     external_url: null,
     is_pinned: true,

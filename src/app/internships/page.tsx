@@ -9,7 +9,7 @@ export const revalidate = 120;
 export const metadata: Metadata = {
   title: 'Internships',
   description:
-    'Daily curated B.Tech internships for KL University students with external apply links and device-local Saved / Applied tracking.',
+    'Curated B.Tech internships updated weekly for KL University students with external apply links and device-local Saved / Applied tracking.',
 };
 
 export default async function InternshipsPage() {
@@ -23,7 +23,7 @@ export default async function InternshipsPage() {
           Internships Board
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Curated daily for KL University B.Tech students. Apply directly on official company portals or forms, and track progress locally.
+          Curated and updated weekly for KL University B.Tech students. Apply directly on official job postings, and track progress locally.
         </p>
       </header>
 
