@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { loginAction } from '../actions';
 import { isSupabaseConfigured } from '@/lib/supabase/public';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export const metadata: Metadata = {
   title: 'Admin Login',
@@ -63,13 +64,13 @@ export default async function AdminLoginPage({
             />
           </label>
 
-          <button
-            type="submit"
+          <SubmitButton
+            pendingLabel="Signing in…"
             disabled={!configured}
-            className="min-h-[44px] w-full rounded-xl bg-rose-800 px-4 text-sm font-semibold text-white transition hover:bg-rose-900 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="min-h-[44px] w-full rounded-xl bg-rose-800 px-4 text-sm font-semibold text-white transition hover:bg-rose-900 disabled:bg-slate-300"
           >
             Sign in
-          </button>
+          </SubmitButton>
         </form>
       </div>
 

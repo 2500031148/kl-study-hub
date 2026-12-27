@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { isSupabaseConfigured } from './supabase/public';
 import { createServerSupabaseClient } from './supabase/server';
@@ -10,9 +11,10 @@ export interface AdminSession {
 
 /**
  * Verifies current request has a valid Supabase Auth session AND exists in `public.admin_users`.
- * Returns null if unauthenticated, not in admin_users, or Supabase is not configured.
+ * Memoized per request with React `cache()` so AdminLayout + child page share a single lookup
+ * instead of doubling auth/database round-trips on every admin click.
  */
-export async function getAdminSession(): Promise<AdminSession | null> {
+export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
   if (!isSupabaseConfigured()) return null;
 
   const supabase = await createServerSupabaseClient();
@@ -32,7 +34,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
     email: userData.user.email ?? null,
     displayName: (adminRow as { display_name: string }).display_name,
   };
-}
+});
 
 export async function requireAdmin(): Promise<AdminSession> {
   const session = await getAdminSession();

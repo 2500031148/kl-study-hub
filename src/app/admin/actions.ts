@@ -15,8 +15,14 @@ import {
   studySubjectSchema,
 } from '@/lib/validation';
 
+function refreshPaths(paths: string[]) {
+  for (const p of paths) {
+    revalidatePath(p);
+  }
+}
+
 function refreshSite() {
-  // Refresh the whole site after admin edits — simple and reliable at this size.
+  // Full layout refresh reserved for site-wide settings (navbar name / banner).
   revalidatePath('/', 'layout');
 }
 
@@ -124,7 +130,7 @@ export async function createSubjectAction(formData: FormData) {
     redirectWithMessage('/admin/resources', 'err', error.message);
   }
 
-  refreshSite();
+  refreshPaths(['/study-hub', '/admin/resources']);
   redirectWithMessage('/admin/resources', 'ok', 'Subject added.');
 }
 
@@ -162,7 +168,7 @@ export async function createResourceAction(formData: FormData) {
     redirectWithMessage('/admin/resources', 'err', error.message);
   }
 
-  refreshSite();
+  refreshPaths(['/', '/study-hub', '/admin', '/admin/resources']);
   redirectWithMessage('/admin/resources', 'ok', 'Study resource published.');
 }
 
@@ -179,7 +185,7 @@ export async function toggleResourcePublishedAction(formData: FormData) {
     .eq('id', id);
 
   if (error) redirectWithMessage('/admin/resources', 'err', error.message);
-  refreshSite();
+  refreshPaths(['/', '/study-hub', '/admin', '/admin/resources']);
   redirectWithMessage('/admin/resources', 'ok', next ? 'Resource published.' : 'Resource hidden.');
 }
 
@@ -192,7 +198,7 @@ export async function deleteResourceAction(formData: FormData) {
   const { error } = await supabase.from('study_resources').delete().eq('id', id);
   if (error) redirectWithMessage('/admin/resources', 'err', error.message);
 
-  refreshSite();
+  refreshPaths(['/', '/study-hub', '/admin', '/admin/resources']);
   redirectWithMessage('/admin/resources', 'ok', 'Resource deleted.');
 }
 
@@ -267,7 +273,15 @@ export async function createInternshipAction(formData: FormData) {
     }
   }
 
-  refreshSite();
+  refreshPaths([
+    '/',
+    '/internships',
+    '/community',
+    '/community/internships',
+    '/admin',
+    '/admin/internships',
+    '/admin/community',
+  ]);
   redirectWithMessage(
     '/admin/internships',
     'ok',
@@ -288,7 +302,7 @@ export async function toggleInternshipStatusAction(formData: FormData) {
     .eq('id', id);
 
   if (error) redirectWithMessage('/admin/internships', 'err', error.message);
-  refreshSite();
+  refreshPaths(['/', '/internships', `/internships/${id}`, '/admin/internships']);
   redirectWithMessage('/admin/internships', 'ok', `Internship marked ${nextStatus}.`);
 }
 
@@ -301,7 +315,9 @@ export async function deleteInternshipAction(formData: FormData) {
   const { error } = await supabase.from('internships').delete().eq('id', id);
   if (error) redirectWithMessage('/admin/internships', 'err', error.message);
 
-  refreshSite();
+  refreshPaths(['/', '/internships', '/community/internships', '/admin', '/admin/internships', '/admin/community']);
+  revalidatePath('/internships/[id]', 'page');
+  revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/internships', 'ok', 'Internship deleted.');
 }
 
@@ -333,7 +349,8 @@ export async function createCommunityAction(formData: FormData) {
   const { error } = await supabase.from('communities').insert(parsed.data);
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
 
-  refreshSite();
+  refreshPaths(['/', '/community', `/community/${parsed.data.slug}`, '/admin', '/admin/community']);
+  revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', 'Community group created.');
 }
 
@@ -347,7 +364,8 @@ export async function toggleCommunityPublishedAction(formData: FormData) {
     .update({ is_published: next })
     .eq('id', id);
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
-  refreshSite();
+  refreshPaths(['/', '/community', '/admin/community']);
+  revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', next ? 'Group published.' : 'Group hidden.');
 }
 
@@ -378,7 +396,8 @@ export async function createPostAction(formData: FormData) {
     .insert({ ...parsed.data, created_by: admin.userId });
 
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
-  refreshSite();
+  refreshPaths(['/community', '/admin', '/admin/community']);
+  revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', 'Post published.');
 }
 
@@ -392,7 +411,8 @@ export async function togglePostPinnedAction(formData: FormData) {
     .update({ is_pinned: next })
     .eq('id', id);
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
-  refreshSite();
+  refreshPaths(['/community', '/admin/community']);
+  revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', next ? 'Post pinned.' : 'Post unpinned.');
 }
 
@@ -402,6 +422,7 @@ export async function deletePostAction(formData: FormData) {
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase.from('community_posts').delete().eq('id', id);
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
-  refreshSite();
+  refreshPaths(['/community', '/admin', '/admin/community']);
+  revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', 'Post deleted.');
 }

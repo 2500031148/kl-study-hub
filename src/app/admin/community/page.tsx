@@ -9,6 +9,7 @@ import {
   togglePostPinnedAction,
 } from '../actions';
 import type { Community, CommunityPost, Internship } from '@/lib/types';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export default async function AdminCommunityPage({
   searchParams,
@@ -118,12 +119,12 @@ export default async function AdminCommunityPage({
               Published
             </label>
           </div>
-          <button
-            type="submit"
+          <SubmitButton
+            pendingLabel="Creating…"
             className="min-h-[44px] rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800"
           >
             Create Group
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -197,12 +198,12 @@ export default async function AdminCommunityPage({
               Publish immediately
             </label>
           </div>
-          <button
-            type="submit"
+          <SubmitButton
+            pendingLabel="Publishing…"
             className="min-h-[44px] rounded-xl bg-rose-800 px-5 text-sm font-semibold text-white hover:bg-rose-900"
           >
             Publish Post
-          </button>
+          </SubmitButton>
         </form>
       </section>
 

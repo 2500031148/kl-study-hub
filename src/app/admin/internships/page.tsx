@@ -8,6 +8,7 @@ import {
   toggleInternshipStatusAction,
 } from '../actions';
 import type { Internship } from '@/lib/types';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export default async function AdminInternshipsPage({
   searchParams,
@@ -187,12 +188,12 @@ export default async function AdminInternshipsPage({
             </label>
           </div>
 
-          <button
-            type="submit"
+          <SubmitButton
+            pendingLabel="Posting…"
             className="min-h-[44px] rounded-xl bg-rose-800 px-5 text-sm font-semibold text-white hover:bg-rose-900"
           >
             Post Internship
-          </button>
+          </SubmitButton>
         </form>
       </section>
 

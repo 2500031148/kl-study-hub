@@ -1,6 +1,7 @@
 import { requireAdmin } from '@/lib/auth';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { saveSiteSettingsAction } from './actions';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export default async function AdminOverviewPage({
   searchParams,
@@ -107,12 +108,12 @@ export default async function AdminOverviewPage({
             />
           </label>
 
-          <button
-            type="submit"
+          <SubmitButton
+            pendingLabel="Saving…"
             className="min-h-[44px] rounded-xl bg-rose-800 px-5 text-sm font-semibold text-white hover:bg-rose-900"
           >
             Save Settings
-          </button>
+          </SubmitButton>
         </form>
       </section>
     </div>

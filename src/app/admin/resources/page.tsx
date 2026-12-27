@@ -16,6 +16,7 @@ import {
   toggleResourcePublishedAction,
 } from '../actions';
 import type { StudyResource, StudySubject } from '@/lib/types';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export default async function AdminResourcesPage({
   searchParams,
@@ -78,12 +79,12 @@ export default async function AdminResourcesPage({
               placeholder="Code (optional)"
               className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
             />
-            <button
-              type="submit"
+            <SubmitButton
+              pendingLabel="Adding…"
               className="min-h-[44px] shrink-0 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800"
             >
               Add
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </section>
@@ -211,12 +212,12 @@ export default async function AdminResourcesPage({
           </label>
 
           <div>
-            <button
-              type="submit"
+            <SubmitButton
+              pendingLabel="Saving…"
               className="min-h-[44px] rounded-xl bg-rose-800 px-5 text-sm font-semibold text-white hover:bg-rose-900"
             >
               Save Resource
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </section>
