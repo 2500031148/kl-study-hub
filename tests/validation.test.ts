@@ -5,6 +5,7 @@ import {
   slugify,
 } from '@/lib/constants';
 import {
+  changePasswordSchema,
   safeHttpsUrlSchema,
   safeWhatsappUrlSchema,
   studyResourceSchema,
@@ -73,5 +74,29 @@ describe('URL safety validators', () => {
       is_published: true,
     });
     expect(res.success).toBe(false);
+  });
+
+  it('validates changePasswordSchema length and confirmation match', () => {
+    expect(
+      changePasswordSchema.safeParse({
+        current_password: 'old-password-123',
+        new_password: 'short',
+        confirm_password: 'short',
+      }).success
+    ).toBe(false);
+    expect(
+      changePasswordSchema.safeParse({
+        current_password: 'old-password-123',
+        new_password: 'new-strong-password',
+        confirm_password: 'different-password',
+      }).success
+    ).toBe(false);
+    expect(
+      changePasswordSchema.safeParse({
+        current_password: 'old-password-123',
+        new_password: 'new-strong-password',
+        confirm_password: 'new-strong-password',
+      }).success
+    ).toBe(true);
   });
 });

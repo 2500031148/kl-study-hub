@@ -203,3 +203,17 @@ export const siteSettingsSchema = z.object({
     .optional()
     .transform((v) => (v ? v : null)),
 });
+
+export const changePasswordSchema = z
+  .object({
+    current_password: z.string().min(1, 'Current password is required'),
+    new_password: z
+      .string()
+      .min(8, 'New password must be at least 8 characters')
+      .max(128, 'New password is too long'),
+    confirm_password: z.string().min(1, 'Please confirm the new password'),
+  })
+  .refine((data) => data.new_password === data.confirm_password, {
+    message: 'New password and confirmation do not match.',
+    path: ['confirm_password'],
+  });
