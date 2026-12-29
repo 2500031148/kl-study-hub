@@ -6,7 +6,10 @@ import { Footer } from '@/components/Footer';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { getSiteSettings } from '@/lib/data';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://kl-study-hub.vercel.app';
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://kl-study-hub-ssa1.vercel.app').replace(
+  /\/$/,
+  ''
+);
 const isVercelProduction = process.env.VERCEL === '1';
 
 export const viewport: Viewport = {
@@ -19,11 +22,29 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'KL Study Hub — B.Tech Notes, Community & Internships',
+    default: 'KL Study Hub — KL University B.Tech Notes, PYQs & Internships',
     template: '%s | KL Study Hub',
   },
   description:
-    'Curated B.Tech study materials, topic community feeds, WhatsApp links, and regularly updated internships for KL University students. Zero login required.',
+    'Free KL University (KLU) B.Tech study hub: curated notes, PYQs, lab manuals, community updates, and weekly verified internships for CSE, CS&IT, AI&DS, ECE & 1st-year students.',
+  keywords: [
+    'KL Study Hub',
+    'KL University notes',
+    'KLU B.Tech notes',
+    'KL University PYQs',
+    'KL University internships',
+    'KLU study materials',
+    'KL University question papers',
+    'CSE notes KLU',
+    'LACE notes KL University',
+  ],
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   appleWebApp: {
     capable: true,
     title: 'KL Study Hub',
@@ -54,6 +75,20 @@ export const metadata: Metadata = {
 
 const THEME_INIT_SCRIPT = `(function(){try{var k='kl_study_hub_theme';var s=localStorage.getItem(k);var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;if(d){r.classList.add('dark');r.style.colorScheme='dark';}else{r.classList.remove('dark');r.style.colorScheme='light';}}catch(e){}})();`;
 
+const SITE_JSON_LD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'KL Study Hub',
+  url: siteUrl,
+  description:
+    'Free KL University B.Tech notes, PYQs, lab manuals, community updates, and weekly curated internships.',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${siteUrl}/study-hub?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+});
+
 export default async function RootLayout({
   children,
 }: {
@@ -65,6 +100,7 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
       </head>
       <body className="flex min-h-screen flex-col overflow-x-clip">
         <Navbar siteName={settings.site_name} />
