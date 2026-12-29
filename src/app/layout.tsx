@@ -45,6 +45,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  verification: {
+    google: 'VcFIDH4gcsZ-DkssgkebSPeS81ktUS9yK-sq27u-iuw',
+  },
   appleWebApp: {
     capable: true,
     title: 'KL Study Hub',
