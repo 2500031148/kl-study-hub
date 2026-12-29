@@ -1,12 +1,20 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { getSiteSettings } from '@/lib/data';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://kl-study-hub.vercel.app';
 const isVercelProduction = process.env.VERCEL === '1';
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#9f1239' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -16,6 +24,18 @@ export const metadata: Metadata = {
   },
   description:
     'Curated B.Tech study materials, topic community feeds, WhatsApp links, and regularly updated internships for KL University students. Zero login required.',
+  appleWebApp: {
+    capable: true,
+    title: 'KL Study Hub',
+    statusBarStyle: 'default',
+  },
+  icons: {
+    icon: [
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
     title: 'KL Study Hub — B.Tech Notes, Community & Internships',
     description:
@@ -55,6 +75,7 @@ export default async function RootLayout({
         ) : null}
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">{children}</main>
         <Footer />
+        <ServiceWorkerRegister />
         {isVercelProduction ? (
           <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
         ) : null}
