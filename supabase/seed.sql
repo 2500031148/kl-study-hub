@@ -7,7 +7,7 @@ values (
   1,
   'KL Study Hub',
   'https://whatsapp.com/channel/0029VaExampleKLStudyHub',
-  'New: Daily Internships group is live! Bookmark roles you like and track applications on this device.'
+  'New: Internships group is live — updated weekly! Bookmark roles you like and track applications on this device.'
 )
 on conflict (id) do update
 set main_whatsapp_url = coalesce(public.site_settings.main_whatsapp_url, excluded.main_whatsapp_url);

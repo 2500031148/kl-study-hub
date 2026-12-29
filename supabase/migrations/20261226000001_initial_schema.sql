@@ -410,6 +410,6 @@ insert into public.site_settings (id, site_name, announcement_banner)
 values (
   1,
   'KL Study Hub',
-  'Welcome B.Tech students! Browse curated notes, community roadmaps, and daily internships — no login required.'
+  'Welcome B.Tech students! Browse curated notes, community roadmaps, and weekly internships — no login required.'
 )
 on conflict (id) do nothing;
