@@ -37,6 +37,15 @@ export function StudyHubBrowser({
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [copied, setCopied] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilterCount =
+    (branch !== 'all' ? 1 : 0) +
+    (year !== 0 ? 1 : 0) +
+    (semester !== 0 ? 1 : 0) +
+    (subjectId ? 1 : 0);
+
+  const hasAnyFilter = activeFilterCount > 0 || resourceType !== 'all' || Boolean(query.trim());
 
   function updateFilters(updates: Record<string, string>) {
     updateParams(updates);
@@ -83,27 +92,79 @@ export function StudyHubBrowser({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="relative sm:col-span-2 lg:col-span-4">
+    <div className="space-y-4 sm:space-y-5">
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-5">
+        <div className="flex gap-2">
+          <label className="relative flex-1">
             <span className="sr-only">Search study materials</span>
             <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               value={query}
               onChange={(e) => updateFilters({ q: e.target.value })}
-              placeholder="Search subject, unit, course code, or topic..."
+              placeholder="Search subject, unit, or course code…"
               className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-100"
             />
           </label>
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((prev) => !prev)}
+            aria-expanded={filtersOpen}
+            className={`inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border px-3.5 text-xs font-semibold transition sm:hidden ${
+              filtersOpen || activeFilterCount > 0
+                ? 'border-rose-300 bg-rose-50 text-rose-800'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+          </button>
+        </div>
 
+        {/* Horizontal single-row type chips on mobile so notes stay above the fold */}
+        <div
+          className="-mx-3.5 flex flex-nowrap gap-1.5 overflow-x-auto px-3.5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+          role="group"
+          aria-label="Resource type"
+        >
+          <button
+            type="button"
+            onClick={() => updateFilters({ type: 'all' })}
+            className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition ${
+              resourceType === 'all'
+                ? 'bg-rose-800 text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            All Types
+          </button>
+          {RESOURCE_TYPES.map((type) => (
+            <button
+              key={type}
+              type="button"
+              onClick={() => updateFilters({ type })}
+              className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition ${
+                resourceType === type
+                  ? 'bg-rose-800 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {RESOURCE_TYPE_LABELS[type]}
+            </button>
+          ))}
+        </div>
+
+        {/* Dropdown filters: collapsible 2-column drawer on mobile, always shown on desktop */}
+        <div
+          className={`${
+            filtersOpen ? 'grid' : 'hidden'
+          } grid-cols-2 gap-2.5 border-t border-slate-100 pt-3 sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4`}
+        >
           <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
             Branch
             <select
               value={branch}
               onChange={(e) => updateFilters({ branch: e.target.value })}
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-rose-700 focus:outline-none sm:px-3"
             >
               {BRANCH_CODES.map((code) => (
                 <option key={code} value={code}>
@@ -118,7 +179,7 @@ export function StudyHubBrowser({
             <select
               value={String(year)}
               onChange={(e) => updateFilters({ year: e.target.value })}
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-rose-700 focus:outline-none sm:px-3"
             >
               {YEAR_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -129,11 +190,11 @@ export function StudyHubBrowser({
           </label>
 
           <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-            Semester (Odd / Even)
+            Semester
             <select
               value={String(semester)}
               onChange={(e) => updateFilters({ sem: e.target.value })}
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-rose-700 focus:outline-none sm:px-3"
             >
               {SEMESTER_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -148,7 +209,7 @@ export function StudyHubBrowser({
             <select
               value={subjectId}
               onChange={(e) => updateFilters({ subject: e.target.value })}
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-rose-700 focus:outline-none"
+              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-rose-700 focus:outline-none sm:px-3"
             >
               <option value="">All Subjects</option>
               {subjects.map((subj) => (
@@ -160,50 +221,33 @@ export function StudyHubBrowser({
             </select>
           </label>
         </div>
+      </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Resource type">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-medium text-slate-500">
+          Showing {shown.length} of {filtered.length} material{filtered.length === 1 ? '' : 's'}
+        </p>
+
+        <div className="flex items-center gap-2">
+          {hasAnyFilter ? (
             <button
               type="button"
-              onClick={() => updateFilters({ type: 'all' })}
-              className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-medium transition ${
-                resourceType === 'all'
-                  ? 'bg-rose-800 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+              onClick={() => clearParams()}
+              className="min-h-[34px] rounded-full px-3 py-1 text-xs font-medium text-rose-800 hover:bg-rose-50"
             >
-              All Types
+              Clear
             </button>
-            {RESOURCE_TYPES.map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => updateFilters({ type })}
-                className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-medium transition ${
-                  resourceType === type
-                    ? 'bg-rose-800 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {RESOURCE_TYPE_LABELS[type]}
-              </button>
-            ))}
-          </div>
-
+          ) : null}
           <button
             type="button"
             onClick={copyShareLink}
             className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             <ShareIcon className="h-3.5 w-3.5" />
-            {copied ? 'Link copied!' : 'Copy WhatsApp link'}
+            {copied ? 'Copied!' : 'Share link'}
           </button>
         </div>
       </div>
-
-      <p className="text-xs font-medium text-slate-500">
-        Showing {shown.length} of {filtered.length} material{filtered.length === 1 ? '' : 's'}
-      </p>
 
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
@@ -218,7 +262,7 @@ export function StudyHubBrowser({
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             {shown.map((item) => {
               const safeUrl = safeHttpsUrlSchema.safeParse(item.external_url).success
                 ? item.external_url
@@ -226,7 +270,7 @@ export function StudyHubBrowser({
               return (
                 <article
                   key={item.id}
-                  className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-rose-300"
+                  className="card-lift flex flex-col rounded-2xl border border-slate-200 bg-white p-4 hover:border-rose-300 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800">
@@ -242,7 +286,9 @@ export function StudyHubBrowser({
                     ))}
                   </div>
 
-                  <h2 className="mt-3 text-base font-semibold text-slate-900">{item.title}</h2>
+                  <h2 className="mt-2.5 text-base font-semibold leading-snug text-slate-900">
+                    {item.title}
+                  </h2>
                   {item.subject ? (
                     <p className="mt-1 text-xs font-medium text-slate-500">
                       {item.subject.name}
@@ -250,10 +296,10 @@ export function StudyHubBrowser({
                     </p>
                   ) : null}
                   {item.description ? (
-                    <p className="mt-2 text-sm text-slate-600">{item.description}</p>
+                    <p className="mt-1.5 text-sm text-slate-600">{item.description}</p>
                   ) : null}
 
-                  <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                  <div className="mt-auto flex flex-col gap-2.5 pt-4 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-xs text-slate-500">
                       {item.year === 0 ? 'All Years' : `Year ${item.year}`} ·{' '}
                       {getSemesterLabel(item.semester)}
@@ -263,7 +309,7 @@ export function StudyHubBrowser({
                         href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-800"
+                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-800 sm:min-h-[38px] sm:w-auto sm:px-3.5"
                       >
                         Open
                         <ExternalLinkIcon className="h-3.5 w-3.5" />
