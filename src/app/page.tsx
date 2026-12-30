@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   getCommunities,
@@ -31,6 +32,12 @@ import {
 } from '@/components/Icons';
 
 export const revalidate = 120;
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+  },
+};
 
 function getCompanyInitials(company: string): string {
   const words = company

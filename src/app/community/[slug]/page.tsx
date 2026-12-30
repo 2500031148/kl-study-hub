@@ -21,6 +21,9 @@ export async function generateMetadata({
   return {
     title: `${community.name} Community`,
     description: community.description,
+    alternates: {
+      canonical: `/community/${community.slug}`,
+    },
   };
 }
 

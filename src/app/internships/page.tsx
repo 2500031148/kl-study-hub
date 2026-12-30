@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: 'Internships',
   description:
     'Curated B.Tech internships updated weekly for KL University students with external apply links and device-local Saved / Applied tracking.',
+  alternates: {
+    canonical: '/internships',
+  },
 };
 
 export default async function InternshipsPage() {

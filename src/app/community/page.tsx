@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: 'Community',
   description:
     'Curated KL University topic feeds for Internships, DSA & Placements, and Web Development with WhatsApp channel/group links.',
+  alternates: {
+    canonical: '/community',
+  },
 };
 
 export default async function CommunityPage() {

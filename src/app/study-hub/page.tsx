@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: 'Study Hub',
   description:
     'Filter KL University B.Tech notes, PYQs, lab manuals, syllabi, and roadmaps by branch, year, and odd/even semester.',
+  alternates: {
+    canonical: '/study-hub',
+  },
 };
 
 export default async function StudyHubPage() {

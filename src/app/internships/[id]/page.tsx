@@ -27,6 +27,9 @@ export async function generateMetadata({
   return {
     title: `${internship.role} at ${internship.company}`,
     description: `${internship.company} — ${internship.role} (${WORK_MODE_LABELS[internship.work_mode]}). ${internship.stipend ?? ''}`.trim(),
+    alternates: {
+      canonical: `/internships/${internship.id}`,
+    },
   };
 }
 

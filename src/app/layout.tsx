@@ -38,9 +38,6 @@ export const metadata: Metadata = {
     'CSE notes KLU',
     'LACE notes KL University',
   ],
-  alternates: {
-    canonical: '/',
-  },
   robots: {
     index: true,
     follow: true,
