@@ -92,17 +92,21 @@ export function InternshipsBrowser({
     });
   }, [internships, tab, todayIST, tracker.items, mode, year, tag, query]);
 
+  const { savedCount, appliedCount } = useMemo(() => {
+    let saved = 0;
+    let applied = 0;
+    for (const entry of Object.values(tracker.items)) {
+      if (entry.saved) saved += 1;
+      if (entry.applied) applied += 1;
+    }
+    return { savedCount: saved, appliedCount: applied };
+  }, [tracker.items]);
+
   const tabs: Array<{ key: TabKey; label: string }> = [
     { key: 'open', label: 'Open' },
     { key: 'all', label: 'All' },
-    {
-      key: 'saved',
-      label: `Saved (${Object.values(tracker.items).filter((e) => e.saved).length})`,
-    },
-    {
-      key: 'applied',
-      label: `Applied (${Object.values(tracker.items).filter((e) => e.applied).length})`,
-    },
+    { key: 'saved', label: `Saved (${savedCount})` },
+    { key: 'applied', label: `Applied (${appliedCount})` },
   ];
 
   return (

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatDeadlineDisplay,
   formatVerifiedDate,
   getTodayIST,
   isInternshipExpired,
@@ -59,5 +60,10 @@ describe('IST deadline rollover', () => {
 
   it('formats Last verified timestamp in Asia/Kolkata', () => {
     expect(formatVerifiedDate('2026-12-26T18:35:00.000Z')).toContain('27 Dec 2026');
+  });
+
+  it('formats deadlines consistently and handles rolling deadlines', () => {
+    expect(formatDeadlineDisplay(null)).toBe('Rolling / No deadline');
+    expect(formatDeadlineDisplay('2027-01-31')).toContain('31 Jan 2027');
   });
 });

@@ -16,6 +16,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const now = new Date();
 
+  const safeDate = (value: string): Date => {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? now : parsed;
+  };
+
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
     { url: `${siteUrl}/study-hub`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
@@ -25,14 +30,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const communityRoutes: MetadataRoute.Sitemap = communities.map((c) => ({
     url: `${siteUrl}/community/${c.slug}`,
-    lastModified: new Date(c.created_at),
+    lastModified: safeDate(c.created_at),
     changeFrequency: 'weekly',
     priority: 0.7,
   }));
 
   const internshipRoutes: MetadataRoute.Sitemap = internships.map((i) => ({
     url: `${siteUrl}/internships/${i.id}`,
-    lastModified: new Date(i.updated_at),
+    lastModified: safeDate(i.updated_at),
     changeFrequency: 'weekly',
     priority: 0.7,
   }));

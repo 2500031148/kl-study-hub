@@ -7,6 +7,13 @@ const istFormatter = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
+const enInDateFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
 export function getTodayIST(now: Date = new Date()): string {
   return istFormatter.format(now);
 }
@@ -29,23 +36,13 @@ export function formatDeadlineDisplay(deadline: string | null): string {
   if (!deadline) return 'Rolling / No deadline';
   const parsed = new Date(`${deadline}T00:00:00+05:30`);
   if (Number.isNaN(parsed.getTime())) return deadline;
-  return new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(parsed);
+  return enInDateFormatter.format(parsed);
 }
 
 export function formatVerifiedDate(isoTimestamp: string): string {
   const parsed = new Date(isoTimestamp);
   if (Number.isNaN(parsed.getTime())) return isoTimestamp;
-  return new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(parsed);
+  return enInDateFormatter.format(parsed);
 }
 
 export function filterAndSortInternships(

@@ -306,6 +306,7 @@ export async function createInternshipAction(formData: FormData) {
     redirectWithMessage('/admin/internships', 'err', error?.message ?? 'Insert failed.');
   }
 
+  let alertFailed = false;
   if (also_post_alert && internshipData.is_published) {
     const { data: internshipsGroup } = await supabase
       .from('communities')
@@ -314,7 +315,7 @@ export async function createInternshipAction(formData: FormData) {
       .maybeSingle();
 
     if (internshipsGroup) {
-      await supabase.from('community_posts').insert({
+      const { error: alertError } = await supabase.from('community_posts').insert({
         community_id: (internshipsGroup as { id: string }).id,
         internship_id: (inserted as { id: string }).id,
         title: `${internshipData.company} — ${internshipData.role}`,
@@ -325,6 +326,9 @@ export async function createInternshipAction(formData: FormData) {
         is_published: true,
         created_by: admin.userId,
       });
+      if (alertError) alertFailed = true;
+    } else {
+      alertFailed = true;
     }
   }
 
@@ -333,6 +337,7 @@ export async function createInternshipAction(formData: FormData) {
     '/internships',
     '/community',
     '/community/internships',
+    '/sitemap.xml',
     '/admin',
     '/admin/internships',
     '/admin/community',
@@ -340,7 +345,11 @@ export async function createInternshipAction(formData: FormData) {
   redirectWithMessage(
     '/admin/internships',
     'ok',
-    also_post_alert ? 'Internship posted & alert added to Internships community.' : 'Internship posted.'
+    also_post_alert
+      ? alertFailed
+        ? 'Internship posted, but the community alert could not be added.'
+        : 'Internship posted & alert added to Internships community.'
+      : 'Internship posted.'
   );
 }
 
@@ -357,7 +366,7 @@ export async function toggleInternshipStatusAction(formData: FormData) {
     .eq('id', id);
 
   if (error) redirectWithMessage('/admin/internships', 'err', error.message);
-  refreshPaths(['/', '/internships', `/internships/${id}`, '/admin/internships']);
+  refreshPaths(['/', '/internships', `/internships/${id}`, '/admin', '/admin/internships']);
   redirectWithMessage('/admin/internships', 'ok', `Internship marked ${nextStatus}.`);
 }
 
@@ -373,7 +382,7 @@ export async function markInternshipVerifiedAction(formData: FormData) {
     .eq('id', id);
 
   if (error) redirectWithMessage('/admin/internships', 'err', error.message);
-  refreshPaths(['/', '/internships', `/internships/${id}`, '/admin/internships']);
+  refreshPaths(['/', '/internships', `/internships/${id}`, '/admin', '/admin/internships']);
   redirectWithMessage('/admin/internships', 'ok', 'Last verified date updated to today.');
 }
 
@@ -386,7 +395,15 @@ export async function deleteInternshipAction(formData: FormData) {
   const { error } = await supabase.from('internships').delete().eq('id', id);
   if (error) redirectWithMessage('/admin/internships', 'err', error.message);
 
-  refreshPaths(['/', '/internships', '/community/internships', '/admin', '/admin/internships', '/admin/community']);
+  refreshPaths([
+    '/',
+    '/internships',
+    '/community/internships',
+    '/sitemap.xml',
+    '/admin',
+    '/admin/internships',
+    '/admin/community',
+  ]);
   revalidatePath('/internships/[id]', 'page');
   revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/internships', 'ok', 'Internship deleted.');
@@ -420,7 +437,14 @@ export async function createCommunityAction(formData: FormData) {
   const { error } = await supabase.from('communities').insert(parsed.data);
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
 
-  refreshPaths(['/', '/community', `/community/${parsed.data.slug}`, '/admin', '/admin/community']);
+  refreshPaths([
+    '/',
+    '/community',
+    `/community/${parsed.data.slug}`,
+    '/sitemap.xml',
+    '/admin',
+    '/admin/community',
+  ]);
   revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', 'Community group created.');
 }
@@ -428,6 +452,7 @@ export async function createCommunityAction(formData: FormData) {
 export async function toggleCommunityPublishedAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get('id') ?? '');
+  if (!id) redirectWithMessage('/admin/community', 'err', 'Missing community ID.');
   const next = formData.get('next') === 'true';
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase
@@ -435,7 +460,7 @@ export async function toggleCommunityPublishedAction(formData: FormData) {
     .update({ is_published: next })
     .eq('id', id);
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
-  refreshPaths(['/', '/community', '/admin/community']);
+  refreshPaths(['/', '/community', '/sitemap.xml', '/admin', '/admin/community']);
   revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', next ? 'Group published.' : 'Group hidden.');
 }
@@ -467,7 +492,7 @@ export async function createPostAction(formData: FormData) {
     .insert({ ...parsed.data, created_by: admin.userId });
 
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
-  refreshPaths(['/community', '/admin', '/admin/community']);
+  refreshPaths(['/', '/community', '/admin', '/admin/community']);
   revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', 'Post published.');
 }
@@ -475,6 +500,7 @@ export async function createPostAction(formData: FormData) {
 export async function togglePostPinnedAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get('id') ?? '');
+  if (!id) redirectWithMessage('/admin/community', 'err', 'Missing post ID.');
   const next = formData.get('next') === 'true';
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase
@@ -482,7 +508,7 @@ export async function togglePostPinnedAction(formData: FormData) {
     .update({ is_pinned: next })
     .eq('id', id);
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
-  refreshPaths(['/community', '/admin/community']);
+  refreshPaths(['/', '/community', '/admin/community']);
   revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', next ? 'Post pinned.' : 'Post unpinned.');
 }
@@ -490,10 +516,11 @@ export async function togglePostPinnedAction(formData: FormData) {
 export async function deletePostAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get('id') ?? '');
+  if (!id) redirectWithMessage('/admin/community', 'err', 'Missing post ID.');
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase.from('community_posts').delete().eq('id', id);
   if (error) redirectWithMessage('/admin/community', 'err', error.message);
-  refreshPaths(['/community', '/admin', '/admin/community']);
+  refreshPaths(['/', '/community', '/admin', '/admin/community']);
   revalidatePath('/community/[slug]', 'page');
   redirectWithMessage('/admin/community', 'ok', 'Post deleted.');
 }

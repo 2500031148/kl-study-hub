@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BRANCH_CODES,
   BRANCH_LABELS,
@@ -12,7 +12,7 @@ import {
   normalizeBranchCode,
 } from '@/lib/constants';
 import { useUrlSearchParams } from '@/lib/useUrlSearchParams';
-import { safeHttpsUrlSchema } from '@/lib/validation';
+import { isSafeHttpsUrl } from '@/lib/url';
 import type { StudyResource, StudySubject } from '@/lib/types';
 import { ExternalLinkIcon, SearchIcon, ShareIcon } from './Icons';
 
@@ -38,6 +38,30 @@ export function StudyHubBrowser({
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [copied, setCopied] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const indexedResources = useMemo(
+    () =>
+      resources.map((item) => ({
+        item,
+        safeUrl: isSafeHttpsUrl(item.external_url) ? item.external_url : null,
+        searchText: [
+          item.title,
+          item.description ?? '',
+          item.subject?.name ?? '',
+          item.subject?.code ?? '',
+        ]
+          .join(' ')
+          .toLowerCase(),
+      })),
+    [resources]
+  );
 
   const activeFilterCount =
     (branch !== 'all' ? 1 : 0) +
@@ -54,7 +78,7 @@ export function StudyHubBrowser({
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return resources.filter((item) => {
+    return indexedResources.filter(({ item, searchText }) => {
       if (branch !== 'all') {
         if (!item.branches.includes('all') && !item.branches.includes(branch)) {
           return false;
@@ -64,20 +88,10 @@ export function StudyHubBrowser({
       if (semester !== 0 && item.semester !== 0 && item.semester !== semester) return false;
       if (subjectId && item.subject_id !== subjectId) return false;
       if (resourceType !== 'all' && item.resource_type !== resourceType) return false;
-      if (needle) {
-        const hay = [
-          item.title,
-          item.description ?? '',
-          item.subject?.name ?? '',
-          item.subject?.code ?? '',
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!hay.includes(needle)) return false;
-      }
+      if (needle && !searchText.includes(needle)) return false;
       return true;
     });
-  }, [resources, branch, year, semester, subjectId, resourceType, query]);
+  }, [indexedResources, branch, year, semester, subjectId, resourceType, query]);
 
   const shown = filtered.slice(0, visibleCount);
 
@@ -85,7 +99,8 @@ export function StudyHubBrowser({
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }
@@ -273,10 +288,7 @@ export function StudyHubBrowser({
         ) : (
           <>
             <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
-              {shown.map((item) => {
-                const safeUrl = safeHttpsUrlSchema.safeParse(item.external_url).success
-                  ? item.external_url
-                  : null;
+              {shown.map(({ item, safeUrl }) => {
                 return (
                   <article
                     key={item.id}

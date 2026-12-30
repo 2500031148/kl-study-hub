@@ -6,10 +6,12 @@ import {
 } from '@/lib/constants';
 import {
   changePasswordSchema,
+  internshipSchema,
   safeHttpsUrlSchema,
   safeWhatsappUrlSchema,
   studyResourceSchema,
 } from '@/lib/validation';
+import { isSafeHttpsUrl } from '@/lib/url';
 
 describe('branch normalization & URL safety', () => {
   it('normalizes legacy display labels to URL-safe branch codes', () => {
@@ -98,5 +100,26 @@ describe('URL safety validators', () => {
         confirm_password: 'new-strong-password',
       }).success
     ).toBe(true);
+  });
+
+  it('isSafeHttpsUrl matches strict https-only rules without Zod', () => {
+    expect(isSafeHttpsUrl('https://drive.google.com/file/d/abc/view')).toBe(true);
+    expect(isSafeHttpsUrl('http://drive.google.com/file/d/abc/view')).toBe(false);
+    expect(isSafeHttpsUrl('javascript:alert(1)')).toBe(false);
+    expect(isSafeHttpsUrl('')).toBe(false);
+    expect(isSafeHttpsUrl(null)).toBe(false);
+  });
+
+  it('rejects impossible calendar dates such as 2026-02-31 in internshipSchema', () => {
+    const base = {
+      company: 'Acme Corp',
+      role: 'Software Intern',
+      description: 'Build production web features with TypeScript and Next.js.',
+      work_mode: 'remote' as const,
+      apply_url: 'https://example.com/jobs/123',
+    };
+    expect(internshipSchema.safeParse({ ...base, deadline: '2026-02-31' }).success).toBe(false);
+    expect(internshipSchema.safeParse({ ...base, deadline: '2027-01-31' }).success).toBe(true);
+    expect(internshipSchema.safeParse({ ...base, deadline: '' }).success).toBe(true);
   });
 });

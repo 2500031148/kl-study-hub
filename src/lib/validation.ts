@@ -7,19 +7,24 @@ import {
   WORK_MODES,
   isValidYearSemester,
 } from './constants';
+import { isSafeHttpsUrl } from './url';
+
+function isValidCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  );
+}
 
 export const safeHttpsUrlSchema = z
   .string()
   .trim()
   .min(1, 'URL is required')
-  .refine((value) => {
-    try {
-      const parsed = new URL(value);
-      return parsed.protocol === 'https:';
-    } catch {
-      return false;
-    }
-  }, 'URL must start with https://');
+  .refine(isSafeHttpsUrl, 'URL must start with https://');
 
 export const optionalHttpsUrlSchema = z
   .string()
@@ -150,8 +155,8 @@ export const internshipSchema = z.object({
     .optional()
     .transform((v) => (v ? v : null))
     .refine(
-      (v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v),
-      'Deadline must be YYYY-MM-DD'
+      (v) => v === null || isValidCalendarDate(v),
+      'Deadline must be a valid date (YYYY-MM-DD)'
     ),
   status: z.enum(['open', 'closed']).default('open'),
   is_featured: z.boolean().default(false),

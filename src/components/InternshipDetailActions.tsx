@@ -7,7 +7,7 @@ import {
   toggleSavedInState,
 } from '@/lib/tracker';
 import { useTodayIST, useTracker } from '@/lib/useClientState';
-import { safeHttpsUrlSchema } from '@/lib/validation';
+import { isSafeHttpsUrl } from '@/lib/url';
 import { BookmarkIcon, CheckCircleIcon, ExternalLinkIcon } from './Icons';
 
 export function InternshipDetailActions({
@@ -28,7 +28,7 @@ export function InternshipDetailActions({
   const [promptApplied, setPromptApplied] = useState(false);
 
   const expired = isInternshipExpired(deadline, status, todayIST);
-  const safeApplyUrl = safeHttpsUrlSchema.safeParse(applyUrl).success ? applyUrl : null;
+  const safeApplyUrl = isSafeHttpsUrl(applyUrl) ? applyUrl : null;
   const entry = tracker.items[id] ?? { saved: false, applied: false };
 
   return (

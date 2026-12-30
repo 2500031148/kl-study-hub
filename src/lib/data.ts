@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { createPublicSupabaseClient } from './supabase/public';
 import {
   DEMO_COMMUNITIES,
@@ -16,13 +17,16 @@ import type {
   StudySubject,
 } from './types';
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface CatalogResult {
   resources: StudyResource[];
   subjects: StudySubject[];
   isDemoMode: boolean;
 }
 
-export async function getSiteSettings(): Promise<{ settings: SiteSettings; isDemoMode: boolean }> {
+export const getSiteSettings = cache(
+  async (): Promise<{ settings: SiteSettings; isDemoMode: boolean }> => {
   const client = createPublicSupabaseClient();
   if (!client) {
     return { settings: DEMO_SITE_SETTINGS, isDemoMode: true };
@@ -42,9 +46,9 @@ export async function getSiteSettings(): Promise<{ settings: SiteSettings; isDem
     settings: (data as SiteSettings | null) ?? DEMO_SITE_SETTINGS,
     isDemoMode: false,
   };
-}
+});
 
-export async function getStudyCatalog(): Promise<CatalogResult> {
+export const getStudyCatalog = cache(async (): Promise<CatalogResult> => {
   const client = createPublicSupabaseClient();
   if (!client) {
     return {
@@ -90,9 +94,10 @@ export async function getStudyCatalog(): Promise<CatalogResult> {
     resources: normalizedResources,
     isDemoMode: false,
   };
-}
+});
 
-export async function getCommunities(): Promise<{ communities: Community[]; isDemoMode: boolean }> {
+export const getCommunities = cache(
+  async (): Promise<{ communities: Community[]; isDemoMode: boolean }> => {
   const client = createPublicSupabaseClient();
   if (!client) {
     return { communities: DEMO_COMMUNITIES, isDemoMode: true };
@@ -110,7 +115,7 @@ export async function getCommunities(): Promise<{ communities: Community[]; isDe
   }
 
   return { communities: (data ?? []) as Community[], isDemoMode: false };
-}
+});
 
 export interface UrgentNotice {
   id: string;
@@ -121,7 +126,7 @@ export interface UrgentNotice {
   community: { name: string; slug: string };
 }
 
-export async function getUrgentNotices(limit = 3): Promise<UrgentNotice[]> {
+export const getUrgentNotices = cache(async (limit = 3): Promise<UrgentNotice[]> => {
   const client = createPublicSupabaseClient();
   if (!client) {
     return DEMO_POSTS.filter((p) => p.is_pinned && p.is_published)
@@ -169,13 +174,16 @@ export async function getUrgentNotices(limit = 3): Promise<UrgentNotice[]> {
       community: { name: c.name, slug: c.slug },
     };
   });
-}
+});
 
-export async function getCommunityWithPosts(slug: string): Promise<{
-  community: Community | null;
-  posts: CommunityPost[];
-  isDemoMode: boolean;
-}> {
+export const getCommunityWithPosts = cache(
+  async (
+    slug: string
+  ): Promise<{
+    community: Community | null;
+    posts: CommunityPost[];
+    isDemoMode: boolean;
+  }> => {
   const client = createPublicSupabaseClient();
   if (!client) {
     const community = DEMO_COMMUNITIES.find((c) => c.slug === slug && c.is_published) ?? null;
@@ -227,9 +235,10 @@ export async function getCommunityWithPosts(slug: string): Promise<{
     posts: normalizedPosts,
     isDemoMode: false,
   };
-}
+});
 
-export async function getInternships(): Promise<{ internships: Internship[]; isDemoMode: boolean }> {
+export const getInternships = cache(
+  async (): Promise<{ internships: Internship[]; isDemoMode: boolean }> => {
   const client = createPublicSupabaseClient();
   if (!client) {
     return { internships: DEMO_INTERNSHIPS, isDemoMode: true };
@@ -248,31 +257,35 @@ export async function getInternships(): Promise<{ internships: Internship[]; isD
   }
 
   return { internships: (data ?? []) as Internship[], isDemoMode: false };
-}
+});
 
-export async function getInternshipById(
-  id: string
-): Promise<{ internship: Internship | null; isDemoMode: boolean }> {
-  const client = createPublicSupabaseClient();
-  if (!client) {
-    return {
-      internship: DEMO_INTERNSHIPS.find((item) => item.id === id && item.is_published) ?? null,
-      isDemoMode: true,
-    };
+export const getInternshipById = cache(
+  async (id: string): Promise<{ internship: Internship | null; isDemoMode: boolean }> => {
+    const client = createPublicSupabaseClient();
+    if (!client) {
+      return {
+        internship: DEMO_INTERNSHIPS.find((item) => item.id === id && item.is_published) ?? null,
+        isDemoMode: true,
+      };
+    }
+
+    if (!UUID_REGEX.test(id)) {
+      return { internship: null, isDemoMode: false };
+    }
+
+    const { data, error } = await client
+      .from('internships')
+      .select(
+        'id, company, role, description, work_mode, location, stipend, duration, tags, eligible_years, apply_url, deadline, status, is_featured, is_published, created_at, updated_at'
+      )
+      .eq('id', id)
+      .eq('is_published', true)
+      .maybeSingle();
+
+    if (error) {
+      return { internship: null, isDemoMode: false };
+    }
+
+    return { internship: (data as Internship | null) ?? null, isDemoMode: false };
   }
-
-  const { data, error } = await client
-    .from('internships')
-    .select(
-      'id, company, role, description, work_mode, location, stipend, duration, tags, eligible_years, apply_url, deadline, status, is_featured, is_published, created_at, updated_at'
-    )
-    .eq('id', id)
-    .eq('is_published', true)
-    .maybeSingle();
-
-  if (error) {
-    return { internship: null, isDemoMode: false };
-  }
-
-  return { internship: (data as Internship | null) ?? null, isDemoMode: false };
-}
+);
