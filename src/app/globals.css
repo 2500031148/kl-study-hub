@@ -303,3 +303,40 @@ html.dark .card-lift:hover {
     box-shadow: none;
   }
 }
+
+/* Desktop hero right-column glass cards & keyboard hint */
+.hero-side-card {
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+}
+.hero-side-card:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+html.dark .hero-side-card {
+  background-color: rgba(15, 23, 42, 0.55);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html.dark .hero-side-card:hover {
+  background-color: rgba(15, 23, 42, 0.72);
+}
+
+.search-kbd {
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #64748b;
+}
+html.dark .search-kbd {
+  border-color: #334155;
+  background-color: #1e293b;
+  color: #94a3b8;
+}
+
+/* Subtle, accessible keyboard focus indicator */
+:is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #e11d48;
+  outline-offset: 2px;
+}
+html.dark :is(a, button, input, select, textarea, summary):focus-visible {
+  outline-color: #fb7185;
+}

@@ -4,6 +4,7 @@ import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
+import { SearchShortcut } from '@/components/SearchShortcut';
 import { getSiteSettings } from '@/lib/data';
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://kl-study-hub-ssa1.vercel.app').replace(
@@ -109,8 +110,9 @@ export default async function RootLayout({
             Preview mode: displaying sample data until Supabase env vars are configured.
           </div>
         ) : null}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8 lg:max-w-7xl lg:px-6 lg:py-10">{children}</main>
         <Footer />
+        <SearchShortcut />
         <ServiceWorkerRegister />
         {isVercelProduction ? (
           <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />

@@ -92,8 +92,11 @@ export function StudyHubBrowser({
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-5">
+    <div className="space-y-4 sm:space-y-5 lg:flex lg:items-start lg:gap-6 lg:space-y-0">
+      <aside
+        aria-label="Study Hub filters"
+        className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-5 lg:sticky lg:top-20 lg:w-72 lg:shrink-0 lg:space-y-4"
+      >
         <div className="flex gap-2">
           <label className="relative flex-1">
             <span className="sr-only">Search study materials</span>
@@ -102,9 +105,15 @@ export function StudyHubBrowser({
               type="search"
               value={query}
               onChange={(e) => updateFilters({ q: e.target.value })}
-              placeholder="Search subject, unit, or course code…"
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-100"
+              placeholder="Search subject or code…"
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-100 lg:pr-9"
             />
+            <kbd
+              aria-hidden="true"
+              className="search-kbd pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold lg:inline-block"
+            >
+              /
+            </kbd>
           </label>
           <button
             type="button"
@@ -120,7 +129,7 @@ export function StudyHubBrowser({
           </button>
         </div>
 
-        {/* Horizontal single-row type chips on mobile so notes stay above the fold */}
+        {/* Horizontal single-row type chips on mobile; neatly wrapped inside sticky sidebar on desktop */}
         <div
           className="-mx-3.5 flex flex-nowrap gap-1.5 overflow-x-auto px-3.5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           role="group"
@@ -153,11 +162,11 @@ export function StudyHubBrowser({
           ))}
         </div>
 
-        {/* Dropdown filters: collapsible 2-column drawer on mobile, always shown on desktop */}
+        {/* Dropdown filters: collapsible 2-col on mobile, 2-col on tablet, stacked in sticky sidebar on desktop */}
         <div
           className={`${
             filtersOpen ? 'grid' : 'hidden'
-          } grid-cols-2 gap-2.5 border-t border-slate-100 pt-3 sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4`}
+          } grid-cols-2 gap-2.5 border-t border-slate-100 pt-3 sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-1 lg:pt-4`}
         >
           <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
             Branch
@@ -221,121 +230,123 @@ export function StudyHubBrowser({
             </select>
           </label>
         </div>
-      </div>
+      </aside>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate-500">
-          Showing {shown.length} of {filtered.length} material{filtered.length === 1 ? '' : 's'}
-        </p>
+      <div className="min-w-0 flex-1 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-medium text-slate-500">
+            Showing {shown.length} of {filtered.length} material{filtered.length === 1 ? '' : 's'}
+          </p>
 
-        <div className="flex items-center gap-2">
-          {hasAnyFilter ? (
+          <div className="flex items-center gap-2">
+            {hasAnyFilter ? (
+              <button
+                type="button"
+                onClick={() => clearParams()}
+                className="min-h-[34px] rounded-full px-3 py-1 text-xs font-medium text-rose-800 hover:bg-rose-50"
+              >
+                Clear
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <ShareIcon className="h-3.5 w-3.5" />
+              {copied ? 'Copied!' : 'Share link'}
+            </button>
+          </div>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <p className="text-sm font-medium text-slate-700">No study materials match these filters.</p>
             <button
               type="button"
               onClick={() => clearParams()}
-              className="min-h-[34px] rounded-full px-3 py-1 text-xs font-medium text-rose-800 hover:bg-rose-50"
+              className="mt-3 rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200"
             >
-              Clear
+              Clear all filters
             </button>
-          ) : null}
-          <button
-            type="button"
-            onClick={copyShareLink}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <ShareIcon className="h-3.5 w-3.5" />
-            {copied ? 'Copied!' : 'Share link'}
-          </button>
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <p className="text-sm font-medium text-slate-700">No study materials match these filters.</p>
-          <button
-            type="button"
-            onClick={() => clearParams()}
-            className="mt-3 rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200"
-          >
-            Clear all filters
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            {shown.map((item) => {
-              const safeUrl = safeHttpsUrlSchema.safeParse(item.external_url).success
-                ? item.external_url
-                : null;
-              return (
-                <article
-                  key={item.id}
-                  className="card-lift flex flex-col rounded-2xl border border-slate-200 bg-white p-4 hover:border-rose-300 sm:p-5"
-                >
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800">
-                      {RESOURCE_TYPE_LABELS[item.resource_type]}
-                    </span>
-                    {item.branches.map((b) => (
-                      <span
-                        key={b}
-                        className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
-                      >
-                        {BRANCH_LABELS[b] ?? b.toUpperCase()}
-                      </span>
-                    ))}
-                  </div>
-
-                  <h2 className="mt-2.5 text-base font-semibold leading-snug text-slate-900">
-                    {item.title}
-                  </h2>
-                  {item.subject ? (
-                    <p className="mt-1 text-xs font-medium text-slate-500">
-                      {item.subject.name}
-                      {item.subject.code ? ` · ${item.subject.code}` : ''}
-                    </p>
-                  ) : null}
-                  {item.description ? (
-                    <p className="mt-1.5 text-sm text-slate-600">{item.description}</p>
-                  ) : null}
-
-                  <div className="mt-auto flex flex-col gap-2.5 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="text-xs text-slate-500">
-                      {item.year === 0 ? 'All Years' : `Year ${item.year}`} ·{' '}
-                      {getSemesterLabel(item.semester)}
-                    </span>
-                    {safeUrl ? (
-                      <a
-                        href={safeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-800 sm:min-h-[38px] sm:w-auto sm:px-3.5"
-                      >
-                        Open
-                        <ExternalLinkIcon className="h-3.5 w-3.5" />
-                      </a>
-                    ) : (
-                      <span className="text-xs text-slate-400">Invalid link</span>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
           </div>
+        ) : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+              {shown.map((item) => {
+                const safeUrl = safeHttpsUrlSchema.safeParse(item.external_url).success
+                  ? item.external_url
+                  : null;
+                return (
+                  <article
+                    key={item.id}
+                    className="card-lift flex flex-col rounded-2xl border border-slate-200 bg-white p-4 hover:border-rose-300 sm:p-5"
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800">
+                        {RESOURCE_TYPE_LABELS[item.resource_type]}
+                      </span>
+                      {item.branches.map((b) => (
+                        <span
+                          key={b}
+                          className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                        >
+                          {BRANCH_LABELS[b] ?? b.toUpperCase()}
+                        </span>
+                      ))}
+                    </div>
 
-          {filtered.length > visibleCount ? (
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-              >
-                Load more ({filtered.length - visibleCount} remaining)
-              </button>
+                    <h2 className="mt-2.5 text-base font-semibold leading-snug text-slate-900">
+                      {item.title}
+                    </h2>
+                    {item.subject ? (
+                      <p className="mt-1 text-xs font-medium text-slate-500">
+                        {item.subject.name}
+                        {item.subject.code ? ` · ${item.subject.code}` : ''}
+                      </p>
+                    ) : null}
+                    {item.description ? (
+                      <p className="mt-1.5 text-sm text-slate-600">{item.description}</p>
+                    ) : null}
+
+                    <div className="mt-auto flex flex-col gap-2.5 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                      <span className="text-xs text-slate-500">
+                        {item.year === 0 ? 'All Years' : `Year ${item.year}`} ·{' '}
+                        {getSemesterLabel(item.semester)}
+                      </span>
+                      {safeUrl ? (
+                        <a
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-800 sm:min-h-[38px] sm:w-auto sm:px-3.5"
+                        >
+                          Open
+                          <ExternalLinkIcon className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <span className="text-xs text-slate-400">Invalid link</span>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-          ) : null}
-        </>
-      )}
+
+            {filtered.length > visibleCount ? (
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                >
+                  Load more ({filtered.length - visibleCount} remaining)
+                </button>
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
     </div>
   );
 }

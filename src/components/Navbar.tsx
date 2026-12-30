@@ -16,7 +16,7 @@ export function Navbar({ siteName = 'KL Study Hub' }: { siteName?: string }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-4">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-4 lg:h-16 lg:max-w-7xl lg:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-800 text-xs font-bold tracking-tight text-white">
             KL

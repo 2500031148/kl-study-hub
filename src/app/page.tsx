@@ -116,14 +116,20 @@ export default async function HomePage() {
     },
   ];
 
+  const latestNote = recentResources[0] ?? null;
+  const latestNoteSafeUrl =
+    latestNote && safeHttpsUrlSchema.safeParse(latestNote.external_url).success
+      ? latestNote.external_url
+      : null;
+
   return (
-    <div className="space-y-7 sm:space-y-9">
-      {/* 1. Compact urgent notice strip */}
+    <div className="space-y-7 sm:space-y-9 lg:space-y-11">
+      {/* 1. Compact urgent notice strip (mobile/tablet only; on lg+ it lives in the hero right column) */}
       {urgent ? (
         <div
           role="region"
           aria-label="Urgent notice"
-          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs sm:text-sm"
+          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs sm:text-sm lg:hidden"
         >
           <div className="flex min-w-0 items-center gap-2">
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">
@@ -140,54 +146,122 @@ export default async function HomePage() {
           </Link>
         </div>
       ) : bannerText ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-900 sm:text-sm">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-900 sm:text-sm lg:hidden">
           {bannerText}
         </div>
       ) : null}
 
-      {/* 2. Bold rose gradient hero + large search bar */}
-      <section className="hero-gradient relative overflow-hidden rounded-2xl p-5 text-white shadow-sm sm:rounded-3xl sm:p-9">
+      {/* 2. Bold rose gradient hero (two-column on lg+: headline + search left, urgent notice + latest note right) */}
+      <section className="hero-gradient relative overflow-hidden rounded-2xl p-5 text-white shadow-sm sm:rounded-3xl sm:p-9 lg:p-11">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl"
+          className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl"
         />
-        <div className="relative space-y-4">
-          <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-white backdrop-blur-xs">
-            KL University · B.Tech · Zero Login
-          </span>
+        <div className="relative lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
+          <div className="space-y-4 lg:col-span-7">
+            <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-white backdrop-blur-xs">
+              KL University · B.Tech · Zero Login
+            </span>
 
-          <div className="max-w-2xl space-y-1.5">
-            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Find notes, PYQs &amp; internships in seconds.
-            </h1>
-            <p className="text-sm text-rose-100 sm:text-base">
-              Curated study materials and weekly internship updates for KL University students.
-            </p>
+            <div className="max-w-2xl space-y-1.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl lg:leading-[1.08]">
+                Find notes, PYQs &amp; internships in seconds.
+              </h1>
+              <p className="text-sm text-rose-100 sm:text-base">
+                Curated study materials and weekly internship updates for KL University students.
+              </p>
+            </div>
+
+            <form
+              action="/study-hub"
+              method="GET"
+              role="search"
+              className="flex flex-col gap-2 pt-1 sm:flex-row"
+            >
+              <label className="relative flex-1">
+                <span className="sr-only">Search subject or course code</span>
+                <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  name="q"
+                  placeholder="Search subject or code (e.g., LACE, 25MT1001)…"
+                  className="hero-search-input min-h-[50px] w-full rounded-xl border border-transparent pl-11 pr-4 text-sm font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-white/60 sm:min-h-[54px] sm:text-base lg:pr-12"
+                />
+                <kbd
+                  aria-hidden="true"
+                  className="search-kbd pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold lg:inline-block"
+                >
+                  /
+                </kbd>
+              </label>
+              <button
+                type="submit"
+                className="hero-search-btn inline-flex min-h-[50px] shrink-0 items-center justify-center rounded-xl px-6 text-sm font-semibold shadow-xs transition sm:min-h-[54px] sm:text-base"
+              >
+                Search
+              </button>
+            </form>
           </div>
 
-          <form
-            action="/study-hub"
-            method="GET"
-            role="search"
-            className="flex flex-col gap-2 pt-1 sm:flex-row"
-          >
-            <label className="relative flex-1">
-              <span className="sr-only">Search subject or course code</span>
-              <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                name="q"
-                placeholder="Search subject or code (e.g., LACE, 25MT1001)…"
-                className="hero-search-input min-h-[50px] w-full rounded-xl border border-transparent pl-11 pr-4 text-sm font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-white/60 sm:min-h-[54px] sm:text-base"
-              />
-            </label>
-            <button
-              type="submit"
-              className="hero-search-btn inline-flex min-h-[50px] shrink-0 items-center justify-center rounded-xl px-6 text-sm font-semibold shadow-xs transition sm:min-h-[54px] sm:text-base"
-            >
-              Search
-            </button>
-          </form>
+          <div className="hidden lg:col-span-5 lg:flex lg:flex-col lg:gap-3.5">
+            {urgent ? (
+              <Link
+                href={`/community/${urgent.community.slug}`}
+                className="hero-side-card card-lift block rounded-2xl p-4 text-white"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-100">
+                    <PinIcon className="h-3 w-3" />
+                    Urgent Notice
+                  </span>
+                  <span className="text-xs font-semibold text-rose-100">Read →</span>
+                </div>
+                <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-white">
+                  {urgent.title}
+                </p>
+                <p className="mt-1 text-xs text-rose-100/90">{urgent.community.name}</p>
+              </Link>
+            ) : bannerText ? (
+              <div className="hero-side-card rounded-2xl p-4 text-white">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-rose-100">
+                  Update
+                </p>
+                <p className="mt-1.5 text-sm font-medium leading-snug text-white">{bannerText}</p>
+              </div>
+            ) : null}
+
+            {latestNote ? (
+              <div className="hero-side-card rounded-2xl p-4 text-white">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                    Latest Note
+                  </span>
+                  {latestNote.subject?.code ? (
+                    <span className="text-[11px] font-medium text-rose-100">
+                      {latestNote.subject.code}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-white">
+                  {latestNote.title}
+                </p>
+                <div className="mt-3 flex items-center justify-between gap-2 text-xs text-rose-100">
+                  <span>{getSemesterLabel(latestNote.semester)}</span>
+                  {latestNoteSafeUrl ? (
+                    <a
+                      href={latestNoteSafeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-white underline underline-offset-2 hover:text-rose-100"
+                    >
+                      Open
+                      <ExternalLinkIcon className="h-3 w-3" />
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+          </div>
         </div>
       </section>
 
@@ -211,9 +285,9 @@ export default async function HomePage() {
       </section>
 
       {/* 4. Recently added notes */}
-      <section className="space-y-3.5">
+      <section className="space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl lg:text-2xl">
             Recently added notes
           </h2>
           <Link href="/study-hub" className="text-xs font-semibold text-rose-800 hover:underline sm:text-sm">
@@ -226,7 +300,7 @@ export default async function HomePage() {
             No study materials uploaded yet.
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3 lg:gap-5">
             {recentResources.map((item) => {
               const safeUrl = safeHttpsUrlSchema.safeParse(item.external_url).success
                 ? item.external_url
@@ -277,9 +351,9 @@ export default async function HomePage() {
       </section>
 
       {/* 5. Latest open internships */}
-      <section className="space-y-3.5">
+      <section className="space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl lg:text-2xl">
             Latest open internships
           </h2>
           <Link href="/internships" className="text-xs font-semibold text-rose-800 hover:underline sm:text-sm">
@@ -292,7 +366,7 @@ export default async function HomePage() {
             No open internships right now. Check back soon or join our WhatsApp community below.
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3 lg:gap-5">
             {openInternships.map((item) => (
               <Link
                 key={item.id}

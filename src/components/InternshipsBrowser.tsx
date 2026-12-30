@@ -144,8 +144,14 @@ export function InternshipsBrowser({
               value={query}
               onChange={(e) => updateFilters({ q: e.target.value })}
               placeholder="Company, role, tag…"
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-700 focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-700 focus:outline-none lg:pr-9"
             />
+            <kbd
+              aria-hidden="true"
+              className="search-kbd pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold lg:inline-block"
+            >
+              /
+            </kbd>
           </label>
 
           <select
@@ -224,7 +230,7 @@ export function InternshipsBrowser({
               : 'No matching internships right now. Try switching to the All tab or clearing filters.'}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {filtered.map((item) => {
             const expired = isInternshipExpired(item.deadline, item.status, todayIST);
             const passed = isDeadlinePassed(item.deadline, todayIST);
@@ -233,7 +239,7 @@ export function InternshipsBrowser({
             return (
               <article
                 key={item.id}
-                className={`flex flex-col rounded-2xl border bg-white p-5 transition ${
+                className={`card-lift flex flex-col rounded-2xl border bg-white p-5 ${
                   expired ? 'border-slate-200 opacity-85' : 'border-slate-200 hover:border-rose-300'
                 }`}
               >
