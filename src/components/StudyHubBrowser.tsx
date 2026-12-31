@@ -20,7 +20,9 @@ import {
   sortByStudyPreference,
 } from '@/lib/preferences';
 import { isSafeHttpsUrl } from '@/lib/url';
+import { getSubjectVisual } from '@/lib/subjectVisuals';
 import type { StudyResource, StudySubject } from '@/lib/types';
+import { SubjectIcon } from './SubjectIcon';
 import { ExternalLinkIcon, SearchIcon, ShareIcon, SlidersIcon, XIcon } from './Icons';
 
 const PAGE_SIZE = 24;
@@ -718,33 +720,41 @@ export function StudyHubBrowser({
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
               {shown.map(({ item, safeUrl }) => {
                 const matchScore = getPreferenceMatchScore(item, preference);
+                const visual = getSubjectVisual(item.subject);
                 return (
                   <article
                     key={item.id}
-                    className={`ui-card card-lift flex flex-col hover:border-rose-300 ${
-                      matchScore > 0 ? 'border-rose-200' : ''
+                    className={`ui-card card-lift flex flex-col ${
+                      matchScore > 0 ? 'border-rose-300' : ''
                     }`}
                   >
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {matchScore > 0 ? (
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                          {matchScore === 2 ? 'For you' : 'Shared match'}
-                        </span>
-                      ) : null}
-                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
-                        {RESOURCE_TYPE_LABELS[item.resource_type]}
+                    <div className="flex items-start gap-2.5">
+                      <span
+                        className={`subject-icon ${visual.iconBgClass} flex h-9 w-9 shrink-0 items-center justify-center rounded-xl`}
+                      >
+                        <SubjectIcon category={visual.category} className="h-4 w-4" />
                       </span>
-                      {item.branches.map((b) => (
-                        <span
-                          key={b}
-                          className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700"
-                        >
-                          {BRANCH_LABELS[b] ?? b.toUpperCase()}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {matchScore > 0 ? (
+                          <span className="rounded-full border border-slate-900 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                            {matchScore === 2 ? 'For you' : 'Shared match'}
+                          </span>
+                        ) : null}
+                        <span className="rounded-full border border-slate-900 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-800">
+                          {RESOURCE_TYPE_LABELS[item.resource_type]}
                         </span>
-                      ))}
+                        {item.branches.map((b) => (
+                          <span
+                            key={b}
+                            className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700"
+                          >
+                            {BRANCH_LABELS[b] ?? b.toUpperCase()}
+                          </span>
+                        ))}
+                      </div>
                     </div>
 
-                    <h2 className="mt-3 text-[15px] font-semibold leading-snug text-slate-900">
+                    <h2 className="mt-3 text-base font-bold leading-snug text-slate-900">
                       {item.title}
                     </h2>
                     {item.subject ? (

@@ -264,7 +264,7 @@ export function InternshipsBrowser({
                 <div className="flex items-start gap-3">
                   <span
                     aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-xs font-bold text-rose-800"
+                    className="subject-icon subject-icon-code flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-black"
                   >
                     {getCompanyInitials(item.company)}
                   </span>

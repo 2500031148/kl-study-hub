@@ -27,10 +27,13 @@ export default async function StudyHubPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <span className="editorial-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+            STUDY HUB
+          </span>
+          <h1 className="mt-2 text-3xl font-black uppercase tracking-tight text-slate-900 sm:text-4xl">
             B.Tech Study Hub
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm font-medium text-slate-600">
             Curated notes, PYQs, and shared 1st-year materials — more subjects and branches added regularly.
           </p>
         </div>
@@ -39,7 +42,7 @@ export default async function StudyHubPage() {
             href={feedbackUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-800 transition hover:bg-rose-100 sm:text-sm"
+            className="ui-btn-secondary shrink-0 text-xs sm:text-sm"
           >
             Request notes / Submit link
             <ExternalLinkIcon className="h-4 w-4" />

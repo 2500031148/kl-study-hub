@@ -55,7 +55,7 @@ export default async function InternshipDetailPage({
         Back to Internships
       </Link>
 
-      <article className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+      <article className="ui-card space-y-6 sm:p-8">
         <header className="space-y-3 border-b border-slate-100 pb-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">

@@ -21,10 +21,13 @@ export default async function InternshipsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <span className="editorial-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+          INTERNSHIPS
+        </span>
+        <h1 className="mt-2 text-3xl font-black uppercase tracking-tight text-slate-900 sm:text-4xl">
           Internships Board
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm font-medium text-slate-600">
           Curated and updated weekly for KL University B.Tech students. Apply directly on official job postings, and track progress locally.
         </p>
       </header>
