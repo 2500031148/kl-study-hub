@@ -12,11 +12,55 @@ import {
   normalizeBranchCode,
 } from '@/lib/constants';
 import { useUrlSearchParams } from '@/lib/useUrlSearchParams';
+import { useStudyPreference } from '@/lib/useClientState';
+import {
+  getPreferenceMatchScore,
+  hasStudyPreference,
+  normalizeStudyPreference,
+  sortByStudyPreference,
+} from '@/lib/preferences';
 import { isSafeHttpsUrl } from '@/lib/url';
 import type { StudyResource, StudySubject } from '@/lib/types';
 import { ExternalLinkIcon, SearchIcon, ShareIcon } from './Icons';
 
 const PAGE_SIZE = 24;
+const SPECIFIC_BRANCHES = BRANCH_CODES.filter((code) => code !== 'all');
+const SPECIFIC_SEMESTERS = SEMESTER_OPTIONS.filter((opt) => opt.value !== 0);
+
+function getIndexedItem<T extends { item: StudyResource }>(entry: T): StudyResource {
+  return entry.item;
+}
+
+interface IndexedResource {
+  item: StudyResource;
+  safeUrl: string | null;
+  searchText: string;
+}
+
+function filterIndexedResources(
+  indexedResources: IndexedResource[],
+  branch: string,
+  year: number,
+  semester: number,
+  subjectId: string,
+  resourceType: string,
+  query: string
+): IndexedResource[] {
+  const needle = query.trim().toLowerCase();
+  return indexedResources.filter(({ item, searchText }) => {
+    if (branch !== 'all') {
+      if (!item.branches.includes('all') && !item.branches.includes(branch as StudyResource['branches'][number])) {
+        return false;
+      }
+    }
+    if (year !== 0 && item.year !== 0 && item.year !== year) return false;
+    if (semester !== 0 && item.semester !== 0 && item.semester !== semester) return false;
+    if (subjectId && item.subject_id !== subjectId) return false;
+    if (resourceType !== 'all' && item.resource_type !== resourceType) return false;
+    if (needle && !searchText.includes(needle)) return false;
+    return true;
+  });
+}
 
 export function StudyHubBrowser({
   resources,
@@ -38,7 +82,42 @@ export function StudyHubBrowser({
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [copied, setCopied] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const {
+    preference,
+    storageBlocked: prefStorageBlocked,
+    savePreference,
+    clearPreference,
+  } = useStudyPreference();
+  const [editingPref, setEditingPref] = useState(false);
+  const [draftBranch, setDraftBranch] = useState('');
+  const [draftSemester, setDraftSemester] = useState('');
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const hasPref = hasStudyPreference(preference);
+  const showPrefForm = !hasPref || editingPref;
+
+  function openPrefEditor() {
+    setDraftBranch(preference.branch ?? '');
+    setDraftSemester(preference.semester !== null ? String(preference.semester) : '');
+    setEditingPref(true);
+  }
+
+  function handleSavePreference(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const next = normalizeStudyPreference(draftBranch, draftSemester);
+    if (!hasStudyPreference(next)) return;
+    savePreference(next);
+    setEditingPref(false);
+    setVisibleCount(PAGE_SIZE);
+  }
+
+  function handleClearPreference() {
+    clearPreference();
+    setDraftBranch('');
+    setDraftSemester('');
+    setEditingPref(false);
+    setVisibleCount(PAGE_SIZE);
+  }
 
   useEffect(() => {
     return () => {
@@ -76,24 +155,19 @@ export function StudyHubBrowser({
     setVisibleCount(PAGE_SIZE);
   }
 
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return indexedResources.filter(({ item, searchText }) => {
-      if (branch !== 'all') {
-        if (!item.branches.includes('all') && !item.branches.includes(branch)) {
-          return false;
-        }
-      }
-      if (year !== 0 && item.year !== 0 && item.year !== year) return false;
-      if (semester !== 0 && item.semester !== 0 && item.semester !== semester) return false;
-      if (subjectId && item.subject_id !== subjectId) return false;
-      if (resourceType !== 'all' && item.resource_type !== resourceType) return false;
-      if (needle && !searchText.includes(needle)) return false;
-      return true;
-    });
-  }, [indexedResources, branch, year, semester, subjectId, resourceType, query]);
+  const filtered = filterIndexedResources(
+    indexedResources,
+    branch,
+    year,
+    semester,
+    subjectId,
+    resourceType,
+    query
+  );
 
-  const shown = filtered.slice(0, visibleCount);
+  const ordered = sortByStudyPreference(filtered, preference, getIndexedItem);
+
+  const shown = ordered.slice(0, visibleCount);
 
   async function copyShareLink() {
     try {
@@ -248,6 +322,112 @@ export function StudyHubBrowser({
       </aside>
 
       <div className="min-w-0 flex-1 space-y-4">
+        <section
+          aria-label="Your branch and semester preference"
+          className={`rounded-2xl border p-3.5 sm:p-4 ${
+            hasPref && !showPrefForm
+              ? 'border-rose-200 bg-rose-50'
+              : 'border-slate-200 bg-white'
+          }`}
+        >
+          {showPrefForm ? (
+            <form
+              onSubmit={handleSavePreference}
+              className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:gap-3"
+            >
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="text-xs font-semibold text-slate-900">
+                  Personalize your notes (saved on this device)
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    aria-label="Preferred branch"
+                    value={draftBranch}
+                    onChange={(e) => setDraftBranch(e.target.value)}
+                    className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 focus:border-rose-700 focus:outline-none sm:text-sm"
+                  >
+                    <option value="">Any branch</option>
+                    {SPECIFIC_BRANCHES.map((code) => (
+                      <option key={code} value={code}>
+                        {BRANCH_LABELS[code]}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Preferred semester"
+                    value={draftSemester}
+                    onChange={(e) => setDraftSemester(e.target.value)}
+                    className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 focus:border-rose-700 focus:outline-none sm:text-sm"
+                  >
+                    <option value="">Any semester</option>
+                    {SPECIFIC_SEMESTERS.map((opt) => (
+                      <option key={opt.value} value={String(opt.value)}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="submit"
+                  disabled={!draftBranch && !draftSemester}
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-xl bg-rose-800 px-4 text-xs font-semibold text-white transition hover:bg-rose-900 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:flex-none"
+                >
+                  Save preference
+                </button>
+                {hasPref ? (
+                  <button
+                    type="button"
+                    onClick={() => setEditingPref(false)}
+                    className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                ) : null}
+              </div>
+            </form>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-rose-900 sm:text-sm">
+                  Showing{' '}
+                  <span>
+                    {[
+                      preference.branch ? BRANCH_LABELS[preference.branch] : null,
+                      preference.semester !== null ? getSemesterLabel(preference.semester) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>{' '}
+                  first
+                </p>
+                <p className="text-[11px] text-rose-800">
+                  {prefStorageBlocked
+                    ? 'Storage is blocked — saved for this visit only.'
+                    : 'Saved on this device only (no login needed).'}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={openPrefEditor}
+                  className="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+                >
+                  Change
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearPreference}
+                  className="inline-flex min-h-[34px] items-center justify-center rounded-lg px-2.5 text-xs font-medium text-rose-800 hover:bg-rose-100"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-medium text-slate-500">
             Showing {shown.length} of {filtered.length} material{filtered.length === 1 ? '' : 's'}
@@ -289,12 +469,20 @@ export function StudyHubBrowser({
           <>
             <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
               {shown.map(({ item, safeUrl }) => {
+                const matchScore = getPreferenceMatchScore(item, preference);
                 return (
                   <article
                     key={item.id}
-                    className="card-lift flex flex-col rounded-2xl border border-slate-200 bg-white p-4 hover:border-rose-300 sm:p-5"
+                    className={`card-lift flex flex-col rounded-2xl border bg-white p-4 hover:border-rose-300 sm:p-5 ${
+                      matchScore > 0 ? 'border-rose-200' : 'border-slate-200'
+                    }`}
                   >
                     <div className="flex flex-wrap items-center gap-1.5">
+                      {matchScore > 0 ? (
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                          {matchScore === 2 ? 'For you' : 'Shared match'}
+                        </span>
+                      ) : null}
                       <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800">
                         {RESOURCE_TYPE_LABELS[item.resource_type]}
                       </span>

@@ -1,7 +1,14 @@
 import { requireAdmin } from '@/lib/auth';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { WORK_MODES, WORK_MODE_LABELS } from '@/lib/constants';
-import { formatDeadlineDisplay, formatVerifiedDate, getTodayIST, isDeadlinePassed } from '@/lib/dates';
+import {
+  getDaysSinceVerified,
+  formatDeadlineDisplay,
+  formatVerifiedDate,
+  getTodayIST,
+  isDeadlinePassed,
+  needsInternshipVerification,
+} from '@/lib/dates';
 import {
   createInternshipAction,
   deleteInternshipAction,
@@ -29,7 +36,11 @@ export default async function AdminInternshipsPage({
     .limit(100);
 
   const internships = (data ?? []) as Internship[];
-  const todayIST = getTodayIST();
+  const now = new Date();
+  const todayIST = getTodayIST(now);
+  const staleCount = internships.filter((item) =>
+    needsInternshipVerification(item, todayIST, now)
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -43,6 +54,17 @@ export default async function AdminInternshipsPage({
       {err ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-900">
           {err}
+        </div>
+      ) : null}
+      {staleCount > 0 ? (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+        >
+          <span className="font-semibold">
+            {staleCount} open internship{staleCount === 1 ? ' has' : 's have'} not been verified in the last 7 days.
+          </span>{' '}
+          Check the live posting and click <span className="font-semibold">Verify Today</span> (expired roles remain hidden from the public Open list).
         </div>
       ) : null}
 
@@ -203,72 +225,85 @@ export default async function AdminInternshipsPage({
           Posted Internships ({internships.length})
         </h2>
         <div className="space-y-2">
-          {internships.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div>
-                <p className="text-sm font-semibold text-slate-900">
-                  {item.company} — {item.role}{' '}
-                  <span
-                    className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                      item.status === 'closed'
-                        ? 'bg-slate-200 text-slate-700'
-                        : isDeadlinePassed(item.deadline, todayIST)
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-emerald-100 text-emerald-800'
-                    }`}
-                  >
-                    {item.status === 'closed'
-                      ? 'closed'
-                      : isDeadlinePassed(item.deadline, todayIST)
-                        ? 'expired'
-                        : 'open'}
-                  </span>
-                </p>
-                <p className="text-xs text-slate-500">
-                  {WORK_MODE_LABELS[item.work_mode]} · Deadline:{' '}
-                  {formatDeadlineDisplay(item.deadline)} · Verified:{' '}
-                  {formatVerifiedDate(item.updated_at)}
-                </p>
+          {internships.map((item) => {
+            const passed = isDeadlinePassed(item.deadline, todayIST);
+            const needsCheck = needsInternshipVerification(item, todayIST, now);
+            const daysAgo = needsCheck ? getDaysSinceVerified(item.updated_at, now) : null;
+
+            return (
+              <div
+                key={item.id}
+                className={`flex flex-col gap-3 rounded-xl border bg-white p-4 sm:flex-row sm:items-center sm:justify-between ${
+                  needsCheck ? 'border-amber-300' : 'border-slate-200'
+                }`}
+              >
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {item.company} — {item.role}{' '}
+                    <span
+                      className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                        item.status === 'closed'
+                          ? 'bg-slate-200 text-slate-700'
+                          : passed
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {item.status === 'closed' ? 'closed' : passed ? 'expired' : 'open'}
+                    </span>
+                    {needsCheck ? (
+                      <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                        Needs verification{daysAgo !== null ? ` (${daysAgo}d)` : ''}
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {WORK_MODE_LABELS[item.work_mode]} · Deadline:{' '}
+                    {formatDeadlineDisplay(item.deadline)} · Verified:{' '}
+                    {formatVerifiedDate(item.updated_at)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <form action={markInternshipVerifiedAction}>
+                    <input type="hidden" name="id" value={item.id} />
+                    <button
+                      type="submit"
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                        needsCheck
+                          ? 'border-amber-300 bg-amber-100 font-semibold text-amber-900 hover:bg-amber-200'
+                          : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                      }`}
+                    >
+                      Verify Today
+                    </button>
+                  </form>
+                  <form action={toggleInternshipStatusAction}>
+                    <input type="hidden" name="id" value={item.id} />
+                    <input
+                      type="hidden"
+                      name="status"
+                      value={item.status === 'open' ? 'closed' : 'open'}
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Mark {item.status === 'open' ? 'Closed' : 'Open'}
+                    </button>
+                  </form>
+                  <form action={deleteInternshipAction}>
+                    <input type="hidden" name="id" value={item.id} />
+                    <button
+                      type="submit"
+                      className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-50"
+                    >
+                      Delete
+                    </button>
+                  </form>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <form action={markInternshipVerifiedAction}>
-                  <input type="hidden" name="id" value={item.id} />
-                  <button
-                    type="submit"
-                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
-                  >
-                    Verify Today
-                  </button>
-                </form>
-                <form action={toggleInternshipStatusAction}>
-                  <input type="hidden" name="id" value={item.id} />
-                  <input
-                    type="hidden"
-                    name="status"
-                    value={item.status === 'open' ? 'closed' : 'open'}
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                  >
-                    Mark {item.status === 'open' ? 'Closed' : 'Open'}
-                  </button>
-                </form>
-                <form action={deleteInternshipAction}>
-                  <input type="hidden" name="id" value={item.id} />
-                  <button
-                    type="submit"
-                    className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-50"
-                  >
-                    Delete
-                  </button>
-                </form>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   formatDeadlineDisplay,
   formatVerifiedDate,
+  getDaysSinceVerified,
   getTodayIST,
   isInternshipExpired,
+  isVerificationStale,
   filterAndSortInternships,
+  needsInternshipVerification,
 } from '@/lib/dates';
 import type { Internship } from '@/lib/types';
 
@@ -65,5 +68,47 @@ describe('IST deadline rollover', () => {
   it('formats deadlines consistently and handles rolling deadlines', () => {
     expect(formatDeadlineDisplay(null)).toBe('Rolling / No deadline');
     expect(formatDeadlineDisplay('2027-01-31')).toContain('31 Jan 2027');
+  });
+});
+
+describe('admin 7-day verification staleness check', () => {
+  const now = new Date('2026-12-31T05:00:00.000Z');
+  const todayIST = getTodayIST(now);
+
+  it('flags timestamps strictly older than 7 days or invalid', () => {
+    expect(isVerificationStale('2026-12-24T05:00:00.000Z', now)).toBe(false);
+    expect(isVerificationStale('2026-12-24T04:59:59.000Z', now)).toBe(true);
+    expect(isVerificationStale('2026-12-20T00:00:00.000Z', now)).toBe(true);
+    expect(isVerificationStale('not-a-date', now)).toBe(true);
+    expect(getDaysSinceVerified('2026-12-21T05:00:00.000Z', now)).toBe(10);
+    expect(getDaysSinceVerified('not-a-date', now)).toBeNull();
+  });
+
+  it('only flags open, non-expired internships that are stale', () => {
+    const staleOpen = makeInternship({
+      status: 'open',
+      deadline: '2027-01-15',
+      updated_at: '2026-12-20T00:00:00.000Z',
+    });
+    const freshOpen = makeInternship({
+      status: 'open',
+      deadline: '2027-01-15',
+      updated_at: '2026-12-28T00:00:00.000Z',
+    });
+    const staleExpired = makeInternship({
+      status: 'open',
+      deadline: '2026-12-25',
+      updated_at: '2026-12-10T00:00:00.000Z',
+    });
+    const staleClosed = makeInternship({
+      status: 'closed',
+      deadline: '2027-01-15',
+      updated_at: '2026-12-10T00:00:00.000Z',
+    });
+
+    expect(needsInternshipVerification(staleOpen, todayIST, now)).toBe(true);
+    expect(needsInternshipVerification(freshOpen, todayIST, now)).toBe(false);
+    expect(needsInternshipVerification(staleExpired, todayIST, now)).toBe(false);
+    expect(needsInternshipVerification(staleClosed, todayIST, now)).toBe(false);
   });
 });

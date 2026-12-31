@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 const URL_CHANGE_EVENT = 'kl-url-search-change';
 
@@ -29,7 +29,7 @@ function getServerSearch(): string {
  */
 export function useUrlSearchParams(basePath: string) {
   const search = useSyncExternalStore(subscribe, getClientSearch, getServerSearch);
-  const params = new URLSearchParams(search);
+  const params = useMemo(() => new URLSearchParams(search), [search]);
 
   const updateParams = useCallback(
     (updates: Record<string, string>) => {

@@ -45,6 +45,40 @@ export function formatVerifiedDate(isoTimestamp: string): string {
   return enInDateFormatter.format(parsed);
 }
 
+export const VERIFICATION_STALE_DAYS = 7;
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+export function getDaysSinceVerified(
+  isoTimestamp: string,
+  now: Date = new Date()
+): number | null {
+  const parsed = new Date(isoTimestamp);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return Math.max(0, Math.floor((now.getTime() - parsed.getTime()) / MS_PER_DAY));
+}
+
+export function isVerificationStale(
+  isoTimestamp: string,
+  now: Date = new Date(),
+  staleDays: number = VERIFICATION_STALE_DAYS
+): boolean {
+  const parsed = new Date(isoTimestamp);
+  if (Number.isNaN(parsed.getTime())) return true;
+  return now.getTime() - parsed.getTime() > staleDays * MS_PER_DAY;
+}
+
+export function needsInternshipVerification(
+  item: Pick<Internship, 'status' | 'deadline' | 'updated_at'>,
+  todayIST: string,
+  now: Date = new Date(),
+  staleDays: number = VERIFICATION_STALE_DAYS
+): boolean {
+  if (item.status !== 'open') return false;
+  if (isDeadlinePassed(item.deadline, todayIST)) return false;
+  return isVerificationStale(item.updated_at, now, staleDays);
+}
+
 export function filterAndSortInternships(
   items: Internship[],
   tab: 'open' | 'all',

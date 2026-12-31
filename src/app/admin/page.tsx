@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
+import { getTodayIST, needsInternshipVerification } from '@/lib/dates';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { saveSiteSettingsAction } from './actions';
 import { SubmitButton } from '@/components/SubmitButton';
@@ -12,17 +14,32 @@ export default async function AdminOverviewPage({
   const { ok, err } = await searchParams;
   const supabase = await createServerSupabaseClient();
 
-  const [resCount, intCount, comCount, postCount, settingsRes] = await Promise.all([
-    supabase.from('study_resources').select('id', { count: 'exact', head: true }),
-    supabase.from('internships').select('id', { count: 'exact', head: true }),
-    supabase.from('communities').select('id', { count: 'exact', head: true }),
-    supabase.from('community_posts').select('id', { count: 'exact', head: true }),
-    supabase
-      .from('site_settings')
-      .select('site_name, main_whatsapp_url, announcement_banner')
-      .eq('id', 1)
-      .maybeSingle(),
-  ]);
+  const [resCount, intCount, comCount, postCount, settingsRes, openInternshipsRes] =
+    await Promise.all([
+      supabase.from('study_resources').select('id', { count: 'exact', head: true }),
+      supabase.from('internships').select('id', { count: 'exact', head: true }),
+      supabase.from('communities').select('id', { count: 'exact', head: true }),
+      supabase.from('community_posts').select('id', { count: 'exact', head: true }),
+      supabase
+        .from('site_settings')
+        .select('site_name, main_whatsapp_url, announcement_banner')
+        .eq('id', 1)
+        .maybeSingle(),
+      supabase
+        .from('internships')
+        .select('status, deadline, updated_at')
+        .eq('status', 'open'),
+    ]);
+
+  const now = new Date();
+  const todayIST = getTodayIST(now);
+  const staleInternshipsCount = (
+    (openInternshipsRes.data ?? []) as Array<{
+      status: 'open' | 'closed';
+      deadline: string | null;
+      updated_at: string;
+    }>
+  ).filter((item) => needsInternshipVerification(item, todayIST, now)).length;
 
   const settings = (settingsRes.data ?? {
     site_name: 'KL Study Hub',
@@ -57,6 +74,14 @@ export default async function AdminOverviewPage({
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <p className="text-xs text-slate-500">Internships</p>
           <p className="mt-1 text-2xl font-bold text-slate-900">{intCount.count ?? 0}</p>
+          {staleInternshipsCount > 0 ? (
+            <Link
+              href="/admin/internships"
+              className="mt-1 inline-block text-[11px] font-semibold text-amber-800 hover:underline"
+            >
+              {staleInternshipsCount} need verification →
+            </Link>
+          ) : null}
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <p className="text-xs text-slate-500">Communities</p>
