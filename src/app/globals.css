@@ -26,6 +26,12 @@ html.dark .theme-icon-sun {
   display: block;
 }
 
+/* Keep dark-ink KL emblem & subtitle crisp on dark navbar */
+html.dark .brand-logo-wrap {
+  background-color: #ffffff;
+  padding: 0.15rem 0.35rem;
+}
+
 /* Dark theme surface, border, text & badge mapping (zero external packages) */
 html.dark,
 html.dark body {
