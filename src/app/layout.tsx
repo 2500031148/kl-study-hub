@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
+import { BottomNav } from '@/components/BottomNav';
 import { Footer } from '@/components/Footer';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { SearchShortcut } from '@/components/SearchShortcut';
@@ -110,8 +111,9 @@ export default async function RootLayout({
             Preview mode: displaying sample data until Supabase env vars are configured.
           </div>
         ) : null}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8 lg:max-w-7xl lg:px-6 lg:py-10">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:py-8 lg:px-6 lg:py-10">{children}</main>
         <Footer />
+        <BottomNav />
         <SearchShortcut />
         <ServiceWorkerRegister />
         {isVercelProduction ? (

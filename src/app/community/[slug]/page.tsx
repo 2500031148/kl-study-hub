@@ -45,7 +45,7 @@ export default async function CommunityFeedPage({
     <div className="mx-auto max-w-3xl space-y-6">
       <Link
         href="/community"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-rose-800"
+        className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-rose-800"
       >
         <ArrowLeftIcon className="h-4 w-4" />
         All Community Groups
@@ -93,12 +93,12 @@ export default async function CommunityFeedPage({
                 className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800">
+                  <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
                     {POST_TYPE_LABELS[post.post_type]}
                   </span>
                   {post.is_pinned ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                      <PinIcon className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                      <PinIcon className="h-3.5 w-3.5" />
                       Pinned
                     </span>
                   ) : null}

@@ -39,10 +39,10 @@ export default async function StudyHubPage() {
             href={feedbackUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-800 transition hover:bg-rose-100"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-800 transition hover:bg-rose-100 sm:text-sm"
           >
             Request notes / Submit link
-            <ExternalLinkIcon className="h-3.5 w-3.5" />
+            <ExternalLinkIcon className="h-4 w-4" />
           </a>
         ) : null}
       </header>

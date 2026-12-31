@@ -24,7 +24,7 @@ export function AdminNav({ displayName }: { displayName: string }) {
               key={item.href}
               href={item.href}
               prefetch={true}
-              className={`min-h-[38px] rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+              className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-xs font-semibold transition sm:text-sm ${
                 active
                   ? 'bg-rose-800 text-white'
                   : 'text-slate-700 hover:bg-slate-100'
@@ -37,11 +37,11 @@ export function AdminNav({ displayName }: { displayName: string }) {
       </nav>
 
       <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-2 sm:border-t-0 sm:pt-0">
-        <span className="text-xs text-slate-500">Signed in as {displayName}</span>
+        <span className="text-xs text-slate-600">Signed in as {displayName}</span>
         <form action={logoutAction}>
           <button
             type="submit"
-            className="min-h-[36px] rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            className="min-h-[44px] rounded-xl border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
             Sign out
           </button>

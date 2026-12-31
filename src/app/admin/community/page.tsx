@@ -236,7 +236,7 @@ export default async function AdminCommunityPage({
               <p className="text-sm font-semibold text-slate-900">
                 {c.name} <span className="text-xs font-normal text-slate-500">/{c.slug}</span>
                 {!c.is_published ? (
-                  <span className="ml-2 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium">
+                  <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">
                     Hidden (posts also hidden)
                   </span>
                 ) : null}
@@ -247,7 +247,7 @@ export default async function AdminCommunityPage({
               <input type="hidden" name="next" value={String(!c.is_published)} />
               <button
                 type="submit"
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="min-h-[44px] rounded-xl border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 {c.is_published ? 'Hide Group' : 'Publish Group'}
               </button>
@@ -267,7 +267,7 @@ export default async function AdminCommunityPage({
               <p className="text-sm font-semibold text-slate-900">
                 {p.title}{' '}
                 {p.is_pinned ? (
-                  <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                  <span className="ml-1 rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
                     Pinned
                   </span>
                 ) : null}
@@ -283,7 +283,7 @@ export default async function AdminCommunityPage({
                 <input type="hidden" name="next" value={String(!p.is_pinned)} />
                 <button
                   type="submit"
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="min-h-[44px] rounded-xl border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   {p.is_pinned ? 'Unpin' : 'Pin'}
                 </button>
@@ -292,7 +292,7 @@ export default async function AdminCommunityPage({
                 <input type="hidden" name="id" value={p.id} />
                 <button
                   type="submit"
-                  className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-50"
+                  className="min-h-[44px] rounded-xl border border-rose-200 px-3.5 text-xs font-semibold text-rose-800 hover:bg-rose-50"
                 >
                   Delete
                 </button>

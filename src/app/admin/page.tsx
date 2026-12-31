@@ -71,13 +71,13 @@ export default async function AdminOverviewPage({
           <p className="text-xs text-slate-500">Study Resources</p>
           <p className="mt-1 text-2xl font-bold text-slate-900">{resCount.count ?? 0}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Internships</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{intCount.count ?? 0}</p>
+        <div className="ui-card">
+          <p className="text-xs text-slate-600">Internships</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">{intCount.count ?? 0}</p>
           {staleInternshipsCount > 0 ? (
             <Link
               href="/admin/internships"
-              className="mt-1 inline-block text-[11px] font-semibold text-amber-800 hover:underline"
+              className="mt-1 inline-block text-xs font-semibold text-amber-800 hover:underline"
             >
               {staleInternshipsCount} need verification →
             </Link>

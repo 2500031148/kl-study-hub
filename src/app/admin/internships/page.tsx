@@ -241,7 +241,7 @@ export default async function AdminInternshipsPage({
                   <p className="text-sm font-semibold text-slate-900">
                     {item.company} — {item.role}{' '}
                     <span
-                      className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                      className={`ml-1 rounded px-2 py-0.5 text-xs font-semibold uppercase ${
                         item.status === 'closed'
                           ? 'bg-slate-200 text-slate-700'
                           : passed
@@ -252,7 +252,7 @@ export default async function AdminInternshipsPage({
                       {item.status === 'closed' ? 'closed' : passed ? 'expired' : 'open'}
                     </span>
                     {needsCheck ? (
-                      <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                      <span className="ml-1 rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
                         Needs verification{daysAgo !== null ? ` (${daysAgo}d)` : ''}
                       </span>
                     ) : null}
@@ -268,9 +268,9 @@ export default async function AdminInternshipsPage({
                     <input type="hidden" name="id" value={item.id} />
                     <button
                       type="submit"
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                      className={`min-h-[44px] rounded-xl border px-3.5 text-xs font-semibold transition ${
                         needsCheck
-                          ? 'border-amber-300 bg-amber-100 font-semibold text-amber-900 hover:bg-amber-200'
+                          ? 'border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200'
                           : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                       }`}
                     >
@@ -286,7 +286,7 @@ export default async function AdminInternshipsPage({
                     />
                     <button
                       type="submit"
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="min-h-[44px] rounded-xl border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       Mark {item.status === 'open' ? 'Closed' : 'Open'}
                     </button>
@@ -295,7 +295,7 @@ export default async function AdminInternshipsPage({
                     <input type="hidden" name="id" value={item.id} />
                     <button
                       type="submit"
-                      className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-50"
+                      className="min-h-[44px] rounded-xl border border-rose-200 px-3.5 text-xs font-semibold text-rose-800 hover:bg-rose-50"
                     >
                       Delete
                     </button>

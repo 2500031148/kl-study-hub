@@ -49,7 +49,7 @@ export default async function InternshipDetailPage({
     <div className="mx-auto max-w-3xl space-y-6">
       <Link
         href="/internships"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-rose-800"
+        className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-rose-800"
       >
         <ArrowLeftIcon className="h-4 w-4" />
         Back to Internships

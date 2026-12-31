@@ -108,7 +108,7 @@ export function InternshipDetailActions({
         </div>
       ) : null}
 
-      <p className="text-[11px] text-slate-500">
+      <p className="text-xs text-slate-600">
         {storageBlocked
           ? 'Browser storage is blocked — tracking stays in memory for this visit only.'
           : 'Deadlines are checked against India time (IST). Saved & Applied states stay on this device only.'}

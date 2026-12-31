@@ -23,7 +23,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label="Toggle light and dark theme"
       title="Toggle light / dark mode"
-      className="theme-toggle inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+      className="theme-toggle inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
     >
       <MoonIcon className="theme-icon-moon h-4 w-4" />
       <SunIcon className="theme-icon-sun h-4 w-4" />

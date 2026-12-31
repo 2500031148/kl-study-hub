@@ -236,7 +236,7 @@ export default async function AdminResourcesPage({
                 <p className="text-sm font-semibold text-slate-900">
                   {item.title}{' '}
                   {!item.is_published ? (
-                    <span className="ml-1 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
+                    <span className="ml-1 rounded bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">
                       Hidden
                     </span>
                   ) : null}
@@ -253,7 +253,7 @@ export default async function AdminResourcesPage({
                   <input type="hidden" name="next" value={String(!item.is_published)} />
                   <button
                     type="submit"
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="min-h-[44px] rounded-xl border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     {item.is_published ? 'Hide' : 'Publish'}
                   </button>
@@ -262,7 +262,7 @@ export default async function AdminResourcesPage({
                   <input type="hidden" name="id" value={item.id} />
                   <button
                     type="submit"
-                    className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-50"
+                    className="min-h-[44px] rounded-xl border border-rose-200 px-3.5 text-xs font-semibold text-rose-800 hover:bg-rose-50"
                   >
                     Delete
                   </button>
