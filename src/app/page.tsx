@@ -19,15 +19,17 @@ import {
   WORK_MODE_LABELS,
   getSemesterLabel,
 } from '@/lib/constants';
+import { getSubjectVisual } from '@/lib/subjectVisuals';
 import { safeHttpsUrlSchema, safeWhatsappUrlSchema } from '@/lib/validation';
+import { HomeHeroPreview } from '@/components/HomeHeroPreview';
+import { SubjectMarquee } from '@/components/SubjectMarquee';
+import { SubjectIcon } from '@/components/SubjectIcon';
 import {
   BookIcon,
   BriefcaseIcon,
   ExternalLinkIcon,
   FileTextIcon,
   MessageCircleIcon,
-  PinIcon,
-  SearchIcon,
   UsersIcon,
 } from '@/components/Icons';
 
@@ -55,7 +57,7 @@ function normalizeBannerCopy(text: string | null): string | null {
 }
 
 export default async function HomePage() {
-  const [{ settings }, { resources }, { communities }, { internships }, urgentNotices] =
+  const [{ settings }, { resources, subjects }, { communities }, { internships }, urgentNotices] =
     await Promise.all([
       getSiteSettings(),
       getStudyCatalog(),
@@ -124,147 +126,35 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-6 sm:space-y-8 lg:space-y-10">
-      {/* 1. Compact urgent notice strip (mobile/tablet only; desktop shows it inside the split hero) */}
-      {urgent ? (
-        <div
-          role="region"
-          aria-label="Urgent notice"
-          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs sm:text-sm lg:hidden"
-        >
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
-              <PinIcon className="h-3.5 w-3.5" />
-              Urgent
-            </span>
-            <p className="truncate font-semibold text-amber-950">{urgent.title}</p>
-          </div>
-          <Link
-            href={`/community/${urgent.community.slug}`}
-            className="inline-flex min-h-[36px] shrink-0 items-center font-semibold text-amber-900 underline decoration-amber-400 underline-offset-2 hover:opacity-80"
-          >
-            Read →
-          </Link>
-        </div>
-      ) : bannerText ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-900 sm:text-sm lg:hidden">
-          {bannerText}
-        </div>
-      ) : null}
+      {/* 1. Interactive 3-direction hero preview (A: Night Study / B: Bold Editorial / C: Campus Notebook) */}
+      <HomeHeroPreview
+        urgent={
+          urgent
+            ? {
+                title: urgent.title,
+                communityName: urgent.community.name,
+                communitySlug: urgent.community.slug,
+              }
+            : null
+        }
+        bannerText={bannerText}
+        latestNote={
+          latestNote
+            ? {
+                title: latestNote.title,
+                subjectCode: latestNote.subject?.code ?? null,
+                semesterLabel: getSemesterLabel(latestNote.semester),
+                safeUrl: latestNoteSafeUrl,
+              }
+            : null
+        }
+      />
 
-      {/* 2. Rose gradient hero (split two-column on lg+) */}
-      <section className="hero-gradient relative overflow-hidden rounded-2xl p-5 text-white shadow-sm sm:rounded-3xl sm:p-9 lg:p-11">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl"
-        />
-        <div className="relative lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
-          <div className="space-y-4 lg:col-span-7">
-            <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur-xs">
-              KL University · B.Tech · Zero Login
-            </span>
-
-            <div className="max-w-2xl space-y-2">
-              <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl lg:leading-[1.08]">
-                Find notes, PYQs &amp; internships in seconds.
-              </h1>
-              <p className="text-sm text-rose-100 sm:text-base">
-                Curated study materials and weekly verified internships for KL University students.
-              </p>
-            </div>
-
-            <form
-              action="/study-hub"
-              method="GET"
-              role="search"
-              className="flex flex-col gap-2 pt-1 sm:flex-row"
-            >
-              <label className="relative flex-1">
-                <span className="sr-only">Search subject or course code</span>
-                <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-                <input
-                  type="search"
-                  name="q"
-                  placeholder="Search subject or code (e.g., LACE)…"
-                  className="hero-search-input min-h-[50px] w-full rounded-xl border border-transparent pl-11 pr-4 text-sm font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-white/60 sm:min-h-[54px] sm:text-base lg:pr-12"
-                />
-                <kbd
-                  aria-hidden="true"
-                  className="search-kbd pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded px-1.5 py-0.5 font-mono text-xs font-semibold lg:inline-block"
-                >
-                  /
-                </kbd>
-              </label>
-              <button
-                type="submit"
-                className="hero-search-btn inline-flex min-h-[50px] shrink-0 items-center justify-center rounded-xl px-6 text-sm font-semibold shadow-xs transition sm:min-h-[54px] sm:text-base"
-              >
-                Search
-              </button>
-            </form>
-          </div>
-
-          <div className="hidden lg:col-span-5 lg:flex lg:flex-col lg:gap-3.5">
-            {urgent ? (
-              <Link
-                href={`/community/${urgent.community.slug}`}
-                className="hero-side-card card-lift block rounded-2xl p-4 text-white"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/25 px-2.5 py-0.5 text-xs font-bold text-amber-100">
-                    <PinIcon className="h-3.5 w-3.5" />
-                    Urgent Notice
-                  </span>
-                  <span className="text-xs font-semibold text-rose-100">Read →</span>
-                </div>
-                <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-white">
-                  {urgent.title}
-                </p>
-                <p className="mt-1 text-xs text-rose-100">{urgent.community.name}</p>
-              </Link>
-            ) : bannerText ? (
-              <div className="hero-side-card rounded-2xl p-4 text-white">
-                <p className="text-xs font-bold uppercase tracking-wide text-rose-100">Update</p>
-                <p className="mt-1.5 text-sm font-medium leading-snug text-white">{bannerText}</p>
-              </div>
-            ) : null}
-
-            {latestNote ? (
-              <div className="hero-side-card rounded-2xl p-4 text-white">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold text-white">
-                    Latest Note
-                  </span>
-                  {latestNote.subject?.code ? (
-                    <span className="text-xs font-medium text-rose-100">
-                      {latestNote.subject.code}
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-white">
-                  {latestNote.title}
-                </p>
-                <div className="mt-3 flex items-center justify-between gap-2 text-xs text-rose-100">
-                  <span>{getSemesterLabel(latestNote.semester)}</span>
-                  {latestNoteSafeUrl ? (
-                    <a
-                      href={latestNoteSafeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-white underline underline-offset-2 hover:text-rose-100"
-                    >
-                      Open
-                      <ExternalLinkIcon className="h-3.5 w-3.5" />
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </section>
+      {/* 2. Scrolling band of real KL subjects with accessible Pause/Play control */}
+      <SubjectMarquee subjects={subjects} />
 
       {/* 3. Four quick tiles with live counts */}
-      <section aria-label="Quick links" className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <section aria-label="Quick links" className="scroll-reveal grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {quickTiles.map(({ href, label, count, icon: Icon, chipClass }) => (
           <Link
             key={href}
@@ -284,8 +174,8 @@ export default async function HomePage() {
         ))}
       </section>
 
-      {/* 4. Recently added notes */}
-      <section className="space-y-4">
+      {/* 4. Recently added notes with custom subject icon & color */}
+      <section className="scroll-reveal space-y-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
             Recently added notes
@@ -308,20 +198,28 @@ export default async function HomePage() {
               const safeUrl = safeHttpsUrlSchema.safeParse(item.external_url).success
                 ? item.external_url
                 : null;
+              const visual = getSubjectVisual(item.subject);
               return (
                 <article
                   key={item.id}
                   className="ui-card card-lift flex flex-col hover:border-rose-300"
                 >
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
-                      {RESOURCE_TYPE_LABELS[item.resource_type]}
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`subject-icon ${visual.iconBgClass} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl`}
+                    >
+                      <SubjectIcon category={visual.category} className="h-5 w-5" />
                     </span>
-                    {item.subject ? (
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                        {item.subject.code || item.subject.name}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                        {RESOURCE_TYPE_LABELS[item.resource_type]}
                       </span>
-                    ) : null}
+                      {item.subject ? (
+                        <span className={`subject-chip ${visual.chipClass} rounded-full border px-2.5 py-0.5 text-xs font-semibold`}>
+                          {item.subject.code || visual.shortLabel}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
 
                   <h3 className="mt-3 text-[15px] font-semibold leading-snug text-slate-900">
@@ -354,7 +252,7 @@ export default async function HomePage() {
       </section>
 
       {/* 5. Latest open internships */}
-      <section className="space-y-4">
+      <section className="scroll-reveal space-y-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
             Latest open internships
@@ -418,7 +316,7 @@ export default async function HomePage() {
       </section>
 
       {/* 6. Community section */}
-      <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-7">
+      <section className="scroll-reveal rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-emerald-950 sm:text-xl">
@@ -469,7 +367,7 @@ export default async function HomePage() {
       </section>
 
       {/* 7. Request notes CTA */}
-      <section className="ui-card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="scroll-reveal ui-card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="space-y-1">
           <h2 className="text-base font-bold text-slate-900 sm:text-lg">
             Missing a subject or found a broken link?
