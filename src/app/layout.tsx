@@ -77,6 +77,8 @@ export const metadata: Metadata = {
 
 const THEME_INIT_SCRIPT = `(function(){try{var k='kl_study_hub_theme';var s=localStorage.getItem(k);var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;if(d){r.classList.add('dark');r.style.colorScheme='dark';}else{r.classList.remove('dark');r.style.colorScheme='light';}}catch(e){}})();`;
 
+const SPEED_INSIGHTS_INIT_SCRIPT = `window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};`;
+
 const SITE_JSON_LD = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -117,7 +119,13 @@ export default async function RootLayout({
         <SearchShortcut />
         <ServiceWorkerRegister />
         {isVercelProduction ? (
-          <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
+          <>
+            <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
+            <Script id="vercel-speed-insights-init" strategy="afterInteractive">
+              {SPEED_INSIGHTS_INIT_SCRIPT}
+            </Script>
+            <Script src="/_vercel/speed-insights/script.js" strategy="afterInteractive" />
+          </>
         ) : null}
       </body>
     </html>
