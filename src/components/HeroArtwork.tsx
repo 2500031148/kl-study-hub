@@ -7,7 +7,7 @@ export function HeroArtwork() {
   return (
     <svg
       viewBox="0 0 420 316"
-      className="mx-auto block h-auto w-full max-w-[400px] select-none"
+      className="mx-auto block h-auto w-[52%] max-w-[176px] select-none sm:w-[70%] sm:max-w-[300px] lg:w-full lg:max-w-[400px]"
       role="img"
       aria-label="Bold editorial illustration of a code card, open textbook, stacked B.Tech books, pencil, and exam checkmark"
     >

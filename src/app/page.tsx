@@ -193,10 +193,10 @@ export default async function HomePage() {
               {urgent ? (
                 <Link
                   href={`/community/${urgent.community.slug}`}
-                  className="inline-flex min-h-[36px] max-w-full items-center gap-2 rounded-full border-2 border-slate-900 bg-amber-100 px-3 py-1 text-xs font-bold text-amber-950 transition hover:bg-amber-200"
+                  className="inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-2xl border-2 border-slate-900 bg-amber-100 px-3 py-1.5 text-xs font-bold leading-snug text-amber-950 transition hover:bg-amber-200 sm:min-h-[36px] sm:rounded-full sm:py-1"
                 >
                   <PinIcon className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{urgent.title}</span>
+                  <span className="line-clamp-2 min-w-0 flex-1 sm:truncate">{urgent.title}</span>
                   <span className="shrink-0 underline">Read</span>
                 </Link>
               ) : bannerText ? (
@@ -249,11 +249,11 @@ export default async function HomePage() {
         ))}
       </section>
 
-      {/* 4. Recently added notes with custom subject icon & color */}
+      {/* 4. Recently added materials with custom subject icon & color */}
       <section className="scroll-reveal space-y-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xl font-black uppercase tracking-tight text-slate-900 sm:text-2xl">
-            Recently added notes
+            Recently added materials
           </h2>
           <Link
             href="/study-hub"
