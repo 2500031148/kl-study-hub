@@ -717,30 +717,25 @@ export function StudyHubBrowser({
           </div>
         ) : (
           <>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
               {shown.map(({ item, safeUrl }) => {
                 const matchScore = getPreferenceMatchScore(item, preference);
                 const visual = getSubjectVisual(item.subject);
-                return (
-                  <article
-                    key={item.id}
-                    className={`ui-card card-lift flex flex-col ${
-                      matchScore > 0 ? 'border-rose-300' : ''
-                    }`}
-                  >
+                const cardInner = (
+                  <>
                     <div className="flex items-start gap-2.5">
                       <span
-                        className={`subject-icon ${visual.iconBgClass} flex h-9 w-9 shrink-0 items-center justify-center rounded-xl`}
+                        className={`subject-icon ${visual.iconBgClass} flex h-9 w-9 shrink-0 items-center justify-center rounded-lg`}
                       >
                         <SubjectIcon category={visual.category} className="h-4 w-4" />
                       </span>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {matchScore > 0 ? (
-                          <span className="rounded-full border border-slate-900 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
                             {matchScore === 2 ? 'For you' : 'Shared match'}
                           </span>
                         ) : null}
-                        <span className="rounded-full border border-slate-900 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-800">
+                        <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-800">
                           {RESOURCE_TYPE_LABELS[item.resource_type]}
                         </span>
                         {item.branches.map((b) => (
@@ -754,7 +749,7 @@ export function StudyHubBrowser({
                       </div>
                     </div>
 
-                    <h2 className="mt-3 text-base font-bold leading-snug text-slate-900">
+                    <h2 className="mt-3 text-base font-bold leading-snug text-slate-900 group-hover:text-rose-800">
                       {item.title}
                     </h2>
                     {item.subject ? (
@@ -767,25 +762,41 @@ export function StudyHubBrowser({
                       <p className="mt-1.5 text-sm text-slate-600">{item.description}</p>
                     ) : null}
 
-                    <div className="mt-auto flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                      <span className="text-xs text-slate-600">
+                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                      <span className="text-xs font-medium text-slate-600">
                         {item.year === 0 ? 'All Years' : `Year ${item.year}`} ·{' '}
                         {getSemesterLabel(item.semester)}
                       </span>
                       {safeUrl ? (
-                        <a
-                          href={safeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ui-btn-primary w-full sm:w-auto sm:px-4"
-                        >
+                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-rose-800 group-hover:underline">
                           Open
-                          <ExternalLinkIcon className="h-4 w-4" />
-                        </a>
+                          <ExternalLinkIcon className="h-3.5 w-3.5" />
+                        </span>
                       ) : (
                         <span className="text-xs text-slate-500">Invalid link</span>
                       )}
                     </div>
+                  </>
+                );
+
+                return safeUrl ? (
+                  <a
+                    key={item.id}
+                    href={safeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`ui-card card-lift group flex flex-col ${
+                      matchScore > 0 ? 'border-rose-300' : ''
+                    }`}
+                  >
+                    {cardInner}
+                  </a>
+                ) : (
+                  <article
+                    key={item.id}
+                    className={`ui-card flex flex-col ${matchScore > 0 ? 'border-rose-300' : ''}`}
+                  >
+                    {cardInner}
                   </article>
                 );
               })}

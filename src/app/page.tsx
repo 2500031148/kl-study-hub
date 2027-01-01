@@ -138,9 +138,9 @@ export default async function HomePage() {
       : null;
 
   return (
-    <div className="space-y-6 sm:space-y-8 lg:space-y-10">
+    <div className="flex flex-col gap-6 sm:gap-8 lg:gap-10">
       {/* 1. Bold Editorial Hero (server-rendered, zero client JS) */}
-      <section className="editorial-hero overflow-hidden rounded-3xl p-4 sm:p-8 lg:p-10">
+      <section className="order-1 editorial-hero overflow-hidden rounded-3xl p-4 sm:p-8 lg:p-10">
         <div className="grid min-w-0 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
           <div className="min-w-0 space-y-4 lg:col-span-7">
             <span className="editorial-badge inline-flex items-center rounded-full px-3 py-1 text-xs font-bold tracking-wide">
@@ -223,25 +223,32 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Scrolling band of real KL subjects (linked if available, Coming soon otherwise) */}
-      <SubjectMarquee items={marqueeItems} />
+      {/* 2. Subjects with published material + Request a subject chip */}
+      <div className="order-2">
+        <SubjectMarquee items={marqueeItems} feedbackUrl={feedbackUrl} />
+      </div>
 
-      {/* 3. Four quick tiles with live counts */}
-      <section aria-label="Quick links" className="scroll-reveal grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      {/* 3. Compact one-row stats (below recent materials on mobile, above on desktop) */}
+      <section
+        aria-label="Quick links"
+        className="order-4 scroll-reveal grid grid-cols-4 gap-2 sm:gap-3 lg:order-3"
+      >
         {quickTiles.map(({ href, label, count, icon: Icon, chipClass }) => (
           <Link
             key={href}
             href={href}
-            className="ui-card card-lift flex min-h-[104px] flex-col items-start gap-2.5"
+            className="ui-card card-lift flex min-h-[68px] flex-col items-center justify-center gap-0.5 px-1.5 py-2.5 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-4 sm:py-3.5 sm:text-left"
           >
-            <span className={`subject-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${chipClass}`}>
-              <Icon className="h-5 w-5" />
+            <span
+              className={`subject-icon hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:flex ${chipClass}`}
+            >
+              <Icon className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-2xl font-black leading-none text-slate-900 tabular-nums sm:text-3xl">
+              <p className="text-xl font-black leading-none text-slate-900 tabular-nums sm:text-2xl">
                 {count}
               </p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-wide text-slate-600">
+              <p className="mt-1 text-xs font-semibold leading-tight text-slate-600">
                 {label}
               </p>
             </div>
@@ -249,8 +256,8 @@ export default async function HomePage() {
         ))}
       </section>
 
-      {/* 4. Recently added materials with custom subject icon & color */}
-      <section className="scroll-reveal space-y-4">
+      {/* 4. Recently added materials (above stats on mobile; whole card clickable with small Open link) */}
+      <section className="order-3 scroll-reveal space-y-4 lg:order-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xl font-black uppercase tracking-tight text-slate-900 sm:text-2xl">
             Recently added materials
@@ -268,54 +275,66 @@ export default async function HomePage() {
             No study materials uploaded yet.
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
             {recentResources.map((item) => {
               const safeUrl = safeHttpsUrlSchema.safeParse(item.external_url).success
                 ? item.external_url
                 : null;
               const visual = getSubjectVisual(item.subject);
-              return (
-                <article key={item.id} className="ui-card card-lift flex flex-col">
-                  <div className="flex items-center gap-3">
+              const cardInner = (
+                <>
+                  <div className="flex items-center gap-2.5">
                     <span
-                      className={`subject-icon ${visual.iconBgClass} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl`}
+                      className={`subject-icon ${visual.iconBgClass} flex h-9 w-9 shrink-0 items-center justify-center rounded-lg`}
                     >
-                      <SubjectIcon category={visual.category} className="h-5 w-5" />
+                      <SubjectIcon category={visual.category} className="h-4 w-4" />
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full border border-slate-900 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-800">
+                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-800">
                         {RESOURCE_TYPE_LABELS[item.resource_type]}
                       </span>
                       {item.subject ? (
-                        <span className={`subject-chip ${visual.chipClass} rounded-full border px-2.5 py-0.5 text-xs font-bold`}>
+                        <span
+                          className={`subject-chip ${visual.chipClass} rounded-full border px-2.5 py-0.5 text-xs font-semibold`}
+                        >
                           {item.subject.code || visual.shortLabel}
                         </span>
                       ) : null}
                     </div>
                   </div>
 
-                  <h3 className="mt-3 text-base font-bold leading-snug text-slate-900">
+                  <h3 className="mt-3 text-base font-bold leading-snug text-slate-900 group-hover:text-rose-800">
                     {item.title}
                   </h3>
 
-                  <p className="mt-1 text-xs font-medium text-slate-600">
-                    {item.branches.map((b) => BRANCH_LABELS[b] ?? b.toUpperCase()).join(', ')} ·{' '}
-                    {getSemesterLabel(item.semester)}
-                  </p>
-
-                  <div className="mt-auto pt-4">
+                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                    <p className="min-w-0 truncate text-xs font-medium text-slate-600">
+                      {item.branches.map((b) => BRANCH_LABELS[b] ?? b.toUpperCase()).join(', ')} ·{' '}
+                      {getSemesterLabel(item.semester)}
+                    </p>
                     {safeUrl ? (
-                      <a
-                        href={safeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ui-btn-primary w-full"
-                      >
-                        Open material
-                        <ExternalLinkIcon className="h-4 w-4" />
-                      </a>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-rose-800 group-hover:underline">
+                        Open
+                        <ExternalLinkIcon className="h-3.5 w-3.5" />
+                      </span>
                     ) : null}
                   </div>
+                </>
+              );
+
+              return safeUrl ? (
+                <a
+                  key={item.id}
+                  href={safeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ui-card card-lift group flex flex-col"
+                >
+                  {cardInner}
+                </a>
+              ) : (
+                <article key={item.id} className="ui-card flex flex-col">
+                  {cardInner}
                 </article>
               );
             })}
@@ -324,7 +343,7 @@ export default async function HomePage() {
       </section>
 
       {/* 5. Latest open internships */}
-      <section className="scroll-reveal space-y-4">
+      <section className="order-5 scroll-reveal space-y-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xl font-black uppercase tracking-tight text-slate-900 sm:text-2xl">
             Latest open internships
@@ -361,7 +380,7 @@ export default async function HomePage() {
                       <span className="truncate text-xs font-bold uppercase tracking-wide text-slate-600">
                         {item.company}
                       </span>
-                      <span className="shrink-0 rounded-full border border-slate-900 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                      <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
                         {WORK_MODE_LABELS[item.work_mode]}
                       </span>
                     </div>
@@ -388,7 +407,7 @@ export default async function HomePage() {
       </section>
 
       {/* 6. Community section */}
-      <section className="editorial-panel-green scroll-reveal rounded-2xl p-5 sm:p-7">
+      <section className="order-6 editorial-panel-green scroll-reveal rounded-2xl p-5 sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-xl font-black uppercase tracking-tight text-emerald-950">
@@ -436,7 +455,7 @@ export default async function HomePage() {
       </section>
 
       {/* 7. Request notes CTA */}
-      <section className="ui-card scroll-reveal flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="order-7 ui-card scroll-reveal flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="space-y-1">
           <h2 className="text-base font-black uppercase tracking-tight text-slate-900 sm:text-lg">
             Missing a subject or found a broken link?

@@ -49,9 +49,9 @@ html.dark .brand-logo-wrap {
 @layer components {
   .ui-card {
     border-radius: 1rem;
-    border: 2px solid #0f172a;
+    border: 1.5px solid #cbd5e1;
     background-color: #ffffff;
-    box-shadow: 4px 4px 0 #0f172a;
+    box-shadow: 2px 2px 0 rgba(15, 23, 42, 0.14);
     padding: 1rem;
   }
   @media (min-width: 640px) {
@@ -222,14 +222,14 @@ html.dark .editorial-badge {
   color: #0f172a;
 }
 .editorial-panel-green {
-  border: 2px solid #0f172a;
+  border: 1.5px solid #6ee7b7;
   background-color: #ecfdf5;
-  box-shadow: 4px 4px 0 #0f172a;
+  box-shadow: 2px 2px 0 rgba(4, 120, 87, 0.16);
 }
 html.dark .editorial-panel-green {
-  border-color: #6ee7b7;
+  border-color: rgba(110, 231, 183, 0.45);
   background-color: rgba(6, 95, 70, 0.28);
-  box-shadow: 4px 4px 0 #065f46;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
 }
 .editorial-count-pill {
   background-color: rgba(15, 23, 42, 0.12);
@@ -321,9 +321,9 @@ html.dark dialog.bottom-sheet {
 }
 
 html.dark .ui-card {
-  border-color: #4e405d;
+  border-color: #3e334d;
   background-color: #1b1623;
-  box-shadow: 4px 4px 0 #09060d;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
 }
 
 html.dark .ui-btn-primary {
@@ -611,23 +611,24 @@ html.dark .subject-chip-soon {
 }
 
 .subject-icon {
-  border-width: 2px;
+  border-width: 1.5px;
   border-style: solid;
 }
 
-/* Tactile editorial card hover */
+/* Tactile editorial card hover (lighter resting chrome, crisp ink on hover) */
 .card-lift {
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 160ms ease;
 }
 .card-lift:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 #0f172a;
+  transform: translate(-1px, -2px);
+  border-color: #0f172a;
+  box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.22);
 }
 html.dark .card-lift:hover {
-  box-shadow: 6px 6px 0 #be123c;
   border-color: #fda4af;
+  box-shadow: 4px 4px 0 rgba(190, 18, 60, 0.45);
 }
 
 .subject-chip:hover {
